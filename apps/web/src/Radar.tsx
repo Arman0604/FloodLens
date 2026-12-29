@@ -1,3 +1,4 @@
+import { apiRoot, sceneArtifact } from './studyRouting'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   Calendar,
@@ -34,7 +35,6 @@ type Region = Schema['RegionInfo']['id']
 type RegionInfo = Schema['RegionInfo']
 type Endpoint = Schema['Endpoint']
 
-const artifacts = (id: string) => '/api/v1/scenes/' + id + '/artifacts/'
 const number = (n: number) => n.toLocaleString('en-IN')
 const km = (x: number) => (x > 0 && x < 0.005 ? '<0.01' : x.toFixed(2))
 const percent = (x: number | null) => (x == null ? 'Unknown' : (100 * x).toFixed(1) + '%')
@@ -130,7 +130,7 @@ function Preview({
     }).addTo(map)
 
     const layer = (name: string) =>
-      read<FeatureCollection>('/api/v1/studies/' + study.id + '/layers/' + name, {
+      read<FeatureCollection>(apiRoot + '/studies/' + study.id + '/layers/' + name, {
         signal: abort.signal,
       })
     Promise.all([layer('roads'), layer('hospitals')])
@@ -175,7 +175,7 @@ function Preview({
 
     if (report) {
       const image = L.imageOverlay(
-        artifacts(report.scene_id) + 'preview.png',
+        sceneArtifact(report.scene_id, 'preview.png'),
         toLatLngBounds(report.bounds),
         { className: 'waterPreview', opacity: 0.9 },
       )
@@ -530,7 +530,7 @@ function CompareDetectors({
       )
       return scene ? [scene.job.id] : []
     })
-    Promise.all(matches.map((id) => read<Report>('/api/v1/scenes/' + id, { signal: abort.signal })))
+    Promise.all(matches.map((id) => read<Report>(apiRoot + '/scenes/' + id, { signal: abort.signal })))
       .then((items) => {
         if (!abort.signal.aborted)
           setRows(
@@ -610,7 +610,7 @@ function CompareDetectors({
 export function Radar({ study }: { study: Study }) {
   const custom = study.id.startsWith('custom-')
   const prefix = custom ? 'Custom_' : study.id === 'canning-v1' ? 'Canning_' : 'Nagaon_'
-  const url = '/api/v1/studies/' + encodeURIComponent(study.id) + '/scenes'
+  const url = apiRoot + '/studies/' + encodeURIComponent(study.id) + '/scenes'
   const [inventory, setInventory] = useState<Inventory>()
   const [places, setPlaces] = useState<{ origins: Endpoint[]; hospitals: Endpoint[] }>({
     origins: [],
@@ -634,7 +634,7 @@ export function Radar({ study }: { study: Study }) {
     const abort = new AbortController()
     setImpact(undefined)
     setImpactError('')
-    read<Impact>('/api/v1/scenes/' + ready.scene_id + '/impact?exposure_pct=20', {
+    read<Impact>(apiRoot + '/scenes/' + ready.scene_id + '/impact?exposure_pct=20', {
       signal: abort.signal,
     })
       .then((data) => {
@@ -648,7 +648,7 @@ export function Radar({ study }: { study: Study }) {
   }, [ready])
   useEffect(() => {
     const abort = new AbortController()
-    read<Schema['Catalog']>('/api/v1/scenarios?study_id=' + encodeURIComponent(study.id), {
+    read<Schema['Catalog']>(apiRoot + '/scenarios?study_id=' + encodeURIComponent(study.id), {
       signal: abort.signal,
     })
       .then((c) => {
@@ -698,7 +698,7 @@ export function Radar({ study }: { study: Study }) {
           return
         }
         if (active?.job.state === 'succeeded') {
-          const result = await read<Report>('/api/v1/scenes/' + selected, { signal: abort.signal })
+          const result = await read<Report>(apiRoot + '/scenes/' + selected, { signal: abort.signal })
           if (result.scene_id !== selected || result.graph_sha256 !== study.geography?.graph_sha256)
             throw new Error('Scene version mismatch.')
           if (!abort.signal.aborted) {

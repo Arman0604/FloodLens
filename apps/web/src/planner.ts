@@ -1,3 +1,4 @@
+import { apiRoot } from './studyRouting'
 import { useEffect, useState } from 'react'
 import { eventInventory, eventYear, getActiveScene } from './activeScene'
 import type { components } from './api'
@@ -92,8 +93,8 @@ export function catalogLoader(key: string) {
   return async (signal: AbortSignal): Promise<Catalog> => {
     const study = new URLSearchParams(key).get('study_id')
     const [catalog, inventory] = await Promise.all([
-      read<Catalog>('/api/v1/scenarios?' + key, signal),
-      read<Schema['Inventory']>('/api/v1/studies/' + study + '/scenes', signal).catch(
+      read<Catalog>(apiRoot + '/scenarios?' + key, signal),
+      read<Schema['Inventory']>(apiRoot + '/studies/' + study + '/scenes', signal).catch(
         () => undefined,
       ),
     ])
@@ -106,7 +107,7 @@ export function catalogLoader(key: string) {
 export function resultLoader(key: string) {
   return async (signal: AbortSignal): Promise<Result> => {
     const q = new URLSearchParams(key)
-    const root = '/api/v1/scenarios/' + encodeURIComponent(q.get('scenario')!)
+    const root = apiRoot + '/scenarios/' + encodeURIComponent(q.get('scenario')!)
     q.delete('scenario')
     const versions = new URLSearchParams({
       planner: 'true',

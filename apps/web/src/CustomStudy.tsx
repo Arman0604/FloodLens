@@ -1,7 +1,8 @@
+import { apiRoot } from './studyRouting'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CheckCircle2, CloudUpload, Info, LoaderCircle, SquarePlus, X } from 'lucide-react'
 
-const endpoint = '/api/v1/custom'
+const endpoint = apiRoot + '/custom'
 async function readSession(response: Response) {
   if (response.status === 405 || (response.status === 404 && response.url.endsWith(endpoint)))
     throw new Error('This server does not support custom uploads. Restart FloodLens with python manage.py demo and open the study selector on that server.')

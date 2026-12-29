@@ -1,7 +1,8 @@
+import { routing } from './studyRouting'
 import type { components } from './api'
 
 type Inventory = components['schemas']['Inventory']
-const selection = new URLSearchParams(location.search).get('event')
+const selection = routing.event
 export const eventYear = selection === 'assam' ? '2016' : selection === 'bengal' ? '2020' : ''
 
 // Keep archived links usable outside the two event workspaces.

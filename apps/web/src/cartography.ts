@@ -1,3 +1,4 @@
+import { apiRoot } from './studyRouting'
 import L from 'leaflet'
 import { sections, type Crossing } from './routeLevels'
 import type { Feature, Geometry } from 'geojson'
@@ -69,7 +70,7 @@ export async function loadVectors(id: string, signal: AbortSignal) {
             }),
           )
         }
-        const res = await fetch('/api/v1/studies/' + encodeURIComponent(id) + '/layers/' + key, {
+        const res = await fetch(apiRoot + '/studies/' + encodeURIComponent(id) + '/layers/' + key, {
           signal,
         })
         if (!res.ok) throw new Error('Layer unavailable')

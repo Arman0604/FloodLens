@@ -14,10 +14,10 @@ from pydantic import BaseModel
 from shapely import STRtree
 from shapely.geometry import LineString, shape
 
-from ..db import BENGAL, CUSTOM, ROOT, STUDY_ID, connect, digest
+from ..db import BENGAL, CUSTOM, STUDY_ID, connect, digest
 from ..models import Study
 from ..prepare import checksum
-from ..radar.profile import Bounds, Region, region_inside
+from ..radar.profile import MANIFESTS, Bounds, Region, region_inside
 from .routing import Arc, Closures, Evidence, Network, Point
 
 STUDY = STUDY_ID
@@ -182,7 +182,7 @@ PRESET_REGIONS: dict[str, Region] = {
 
 
 if CUSTOM or BENGAL:
-    config = CUSTOM or json.loads((ROOT / "manifests/bengal-routing.json").read_bytes())
+    config = CUSTOM or json.loads((MANIFESTS / "bengal-routing.json").read_bytes())
     GRAPH = config["graph"]
     PRESETS = {"open": PRESETS["open"]}
     PRESET_REGIONS = {}

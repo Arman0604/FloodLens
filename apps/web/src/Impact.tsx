@@ -1,3 +1,4 @@
+import { apiRoot, sceneArtifact } from './studyRouting'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import type { FeatureCollection } from 'geojson'
@@ -55,7 +56,7 @@ const shortRegion: Record<Schema['RegionInfo']['id'], string> = {
 }
 
 async function api<T>(path: string, signal: AbortSignal, body?: string): Promise<T> {
-  const reply = await fetch('/api/v1/' + path, {
+  const reply = await fetch(apiRoot + '/' + path, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
     ...(body && { method: 'POST', body, headers: { 'Content-Type': 'application/json' } }),
   })
@@ -155,7 +156,7 @@ function ExposureMap({
     const layer = (name: string) =>
       api<FeatureCollection>('studies/' + study.id + '/layers/' + name, ctrl.signal)
     const overlay = L.imageOverlay(
-      '/api/v1/scenes/' + data.scene_id + '/artifacts/preview.png',
+      sceneArtifact(data.scene_id, 'preview.png'),
       frame,
       {
         opacity: 0.78,

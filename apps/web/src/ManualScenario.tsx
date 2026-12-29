@@ -1,3 +1,4 @@
+import { apiRoot } from './studyRouting'
 import { useCallback, useMemo, useState } from 'react'
 import {
   ArrowUpDown,
@@ -54,7 +55,7 @@ function changeText(a: number | null, b: number | null) {
 }
 
 async function request<T>(path: string, body?: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch('/api/v1/' + path, {
+  const response = await fetch(apiRoot + '/' + path, {
     signal,
     ...(body === undefined
       ? {}

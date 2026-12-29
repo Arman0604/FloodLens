@@ -1,3 +1,4 @@
+import { apiRoot } from './studyRouting'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ChartNoAxesColumn,
@@ -79,7 +80,7 @@ export function useEditor(study: string, graph: string, enabled: boolean, onEdit
         run_id: active.run_id,
         unknown_policy: active.unknown_policy,
       }
-      const response = await fetch('/api/v1/scenarios', {
+      const response = await fetch(apiRoot + '/scenarios', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -228,7 +229,7 @@ export function ImpactPanel(props: ListProps) {
   const [mode, setMode] = useState<Mode>(active.closed_units.length ? 'recovery' : 'criticality')
   const recovery = mode === 'recovery'
   const empty = recovery && !active.closed_units.length
-  const root = '/api/v1/scenarios/' + encodeURIComponent(active.id)
+  const root = apiRoot + '/scenarios/' + encodeURIComponent(active.id)
   const digest = active.scenario_digest
   const data = useRoutingData(
     empty ? '' : impactQuery + mode,

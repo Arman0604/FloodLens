@@ -17,7 +17,7 @@ DB = (
     CUSTOM_ROOT / CUSTOM_ID / "floodlens.sqlite3"
     if CUSTOM_ID
     else (
-        ROOT / "data/local/bengal/floodlens.sqlite3"
+        Path(os.environ.get("FLOODLENS_BENGAL_DB", ROOT / "data/local/bengal/floodlens.sqlite3"))
         if BENGAL
         else Path(os.environ.get("FLOODLENS_DB", ROOT / "data/local/floodlens.sqlite3"))
     )

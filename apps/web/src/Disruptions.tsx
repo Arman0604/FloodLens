@@ -1,3 +1,4 @@
+import { apiRoot } from './studyRouting'
 import { useMemo, useRef, useState } from 'react'
 import {
   CheckCircle2,
@@ -26,7 +27,7 @@ type Parent = Schema['Summary']
 type Simulation = Schema['Simulation']
 
 async function request<T>(path: string, body?: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch('/api/v1/' + path, {
+  const response = await fetch(apiRoot + '/' + path, {
     signal,
     ...(body === undefined
       ? {}
@@ -441,7 +442,7 @@ export function Disruptions({
             </button>
             {batch && (
               <a
-                href={'/api/v1/disruptions/' + batch.checksum}
+                href={apiRoot + '/disruptions/' + batch.checksum}
                 download={batch.version.split('-')[0] + '-' + batch.checksum.slice(0, 8) + '.json'}
               >
                 <Download size={15} /> Export JSON

@@ -1,3 +1,4 @@
+import { apiRoot, routing, studyRouting } from './studyRouting'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -29,7 +30,7 @@ import './study-dashboard.css'
 type Schema = components['schemas']
 export type Study = Schema['Study']
 async function studiesList(): Promise<Study[]> {
-  const response = await fetch('/api/v1/studies', { signal: AbortSignal.timeout(12000) })
+  const response = await fetch(apiRoot + '/studies', { signal: AbortSignal.timeout(routing.local ? 12000 : 45000) })
   if (!response.ok) throw new Error('Request failed')
   return response.json()
 }
@@ -130,7 +131,8 @@ function HeroLanding() {
 }
 
 function Landing({ bengal }: { bengal: boolean }) {
-  const port = location.port ? Number(location.port) - Number(bengal) : 0
+  const { home, studyLink } = studyRouting(new URL(location.href), bengal)
+  const port = Number(home.port)
   return (
     <div className="studyPage">
       <header className="studyHeader">
@@ -157,11 +159,8 @@ function Landing({ bengal }: { bengal: boolean }) {
               <h2>Historical studies</h2>
             </div>
             <div className="studyPanelBody">
-              {events.map((event, i) => {
-                const url = new URL('/', location.href)
-                if (port > 0) url.port = String(port + i)
-                url.searchParams.set('event', event.id)
-                url.hash = 'overview'
+              {events.map((event) => {
+                const url = studyLink(event.id)
                 return (
                   <article className="studyCard" key={event.id}>
                     <img className="studyCardImg" src={event.image} alt={event.name} />
@@ -193,7 +192,7 @@ function Landing({ bengal }: { bengal: boolean }) {
                         className={
                           'studyCardBtn ' + (event.ready ? 'studyCardBtnPrimary' : 'studyCardBtnOutline')
                         }
-                        href={url.href}
+                        href={url}
                       >
                         <span>{event.action}</span>
                         {event.ready && <ArrowRight size={17} strokeWidth={2.2} aria-hidden="true" />}
@@ -231,6 +230,13 @@ export default function App() {
       .then((data) => {
         if (!current) return
         const eligible = data.filter((s) => !s.synthetic && (s.geography?.country === 'India' || s.id.startsWith('custom-')))
+        if (routing.expected) {
+          const match = eligible.find(s => s.id === routing.expected)
+          if (!match) throw new Error('The API returned a different study.')
+          setStudies([match])
+          setId(match.id)
+          return
+        }
         setStudies(eligible)
         if (eligible[0]?.id.startsWith('custom-')) {
           setId(eligible[0].id)
@@ -257,7 +263,7 @@ export default function App() {
   const custom = study?.id.startsWith('custom-') ?? false
   useEffect(() => {
     if (!custom || !study) return
-    const path = '/api/v1/session/' + study.id
+    const path = apiRoot + '/session/' + study.id
     const renew = () => { void fetch(path, { method: 'POST' }).catch(() => {}) }
     const leave = () => navigator.sendBeacon(path + '?leave=1')
     renew()
@@ -272,11 +278,7 @@ export default function App() {
   }, [custom, study])
   if (!custom && !page && study) return <HeroLanding />
   if (!custom && page === '#studies' && study) return <Landing bengal={bengal} />
-  const home = new URL('/', location.href)
-  if (location.port) {
-    if (bengal) home.port = String(Number(location.port) - 1)
-    if (custom) home.port = String(Number(new URLSearchParams(location.search).get('home')) || 8000)
-  }
+  const { home } = studyRouting(new URL(location.href), bengal)
   const enabled = study?.id === 'nagaon-v1' || bengal || custom
   const radarPage = page === '#radar' && enabled
   const impactPage = page.split('?')[0] === '#impact' && enabled
@@ -344,7 +346,7 @@ export default function App() {
               </span>
             )
           )}
-          <a className="switchEvent" href={custom || bengal ? home.href + "#studies" : "#studies"} aria-label="Switch study">
+          <a className="switchEvent" href={home.href + "#studies"} aria-label="Switch study">
             <ArrowLeftRight size={16} />
             <span>Switch Study</span>
           </a>
@@ -356,7 +358,9 @@ export default function App() {
       <main className="wrap">
         {failure ? (
           <section className="empty" role="alert">
-            Could not load studies. <button onClick={() => setRetry((n) => n + 1)}>Retry</button>
+            {routing.expected ? 'Could not load the selected study.' : 'Could not load studies.'}{' '}
+            <button onClick={() => setRetry((n) => n + 1)}>Retry</button>
+            {routing.expected && <a href={home.href + '#studies'}>Switch study</a>}
           </section>
         ) : !studies ? (
           <section className="empty">Loading studies…</section>

@@ -1,3 +1,4 @@
+import { apiRoot } from './studyRouting'
 import { useCallback, useEffect, useState } from 'react'
 import {
   ChartNoAxesColumn,
@@ -18,7 +19,7 @@ type Schema = components['schemas']
 type Report = Schema['ReportCard']
 type Row = Schema['Row']
 type Changes = { recurring: string[], fixed: string[], introduced: string[], newly_unknown: string[], unchanged_correct: number, noncomparable: number }
-const url = '/api/v1/experiments'
+const url = apiRoot + '/experiments'
 const variants = { clean: 'Original', mask: 'Mask 10%', coarse: 'Half resolution', shift: 'Shift 1 pixel' }
 const names: Record<string, string> = {
   baseline: 'VV/VH baseline', 'assam-nested-v3': 'U-Net++ v3', 'assam-atrous-v3': 'Atrous v3',

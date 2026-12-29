@@ -256,7 +256,13 @@ def test_nagaon_routes_and_versioned_cache(study_folder):
 def test_history_skips_stale_fixture(study_folder, monkeypatch):
     import floodlens.graph.scenarios as scenarios
     
-    db = study_folder / "routes.sqlite"; migrate(db); prepare(db); snapshot = load(db, None); original = scenarios.resolve
+    db = study_folder / "routes.sqlite"
+    
+    migrate(db)
+    prepare(db)
+    snapshot = load(db, None)
     
     monkeypatch.setattr("floodlens.graph.adapter.GRAPH", "stale")
-    ids = {item.id for item in scenarios.history(db, snapshot)}; assert "fixture" not in ids; assert "open" in ids
+    ids = {item.id for item in scenarios.history(db, snapshot)}
+    assert "fixture" not in ids
+    assert "open" in ids
