@@ -1,0 +1,735 @@
+.studyChoice {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  background: white;
+  font-size: 13px;
+  padding: 8px 10px;
+  max-width: 210px;
+  color: #273b58;
+  cursor: pointer;
+}
+.studyChoice + .api {
+  margin-left: 26px;
+}
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 302px;
+  position: relative;
+  isolation: isolate;
+}
+.atlas.expanded {
+  position: fixed;
+  inset: 12px;
+  z-index: 2000;
+  box-shadow: 0 0 0 30px #14274788;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+body:has(.atlas.expanded) {
+  overflow: hidden;
+}
+.mapWarning {
+  grid-column: 1/-1;
+  background: #fff7e4;
+  color: #825615;
+  padding: 10px 20px;
+  font-size: 13px;
+}
+.mapMain {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.tools {
+  height: 63px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 15px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.tools > button {
+  font-size: 13px;
+  gap: 6px;
+}
+.searchBox {
+  display: flex;
+  position: relative;
+  gap: 8px;
+  align-items: center;
+  border-radius: 8px;
+  background: #f6f8fb;
+  border: 1px solid var(--line);
+  padding: 0 11px;
+  height: 37px;
+  max-width: 336px;
+  min-width: 0;
+  flex: 1;
+  margin-right: auto;
+  color: #657993;
+}
+.searchBox:focus-within {
+  outline: 2px solid #7da9ff;
+}
+.searchBox input {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: #22395c;
+  width: 100%;
+  outline: 0;
+}
+.searchBox input::placeholder {
+  color: #63748b;
+}
+.results {
+  position: absolute;
+  left: 0;
+  top: 42px;
+  min-width: 100%;
+  width: min(435px, 84vw);
+  padding: 6px;
+  z-index: 8;
+  background: white;
+  box-shadow: 0 8px 24px #17335426;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.results button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  font-size: 13px;
+}
+.results small {
+  margin-left: auto;
+  overflow-wrap: anywhere;
+  width: 38%;
+  font-size: 11px;
+}
+.results p {
+  padding: 12px;
+}
+.mapFrame {
+  flex: 1;
+  position: relative;
+  min-height: 465px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.mapView,
+.mapLoad {
+  position: absolute;
+  inset: 0;
+  background: #f6f4ed;
+  font-family: inherit;
+}
+.mapView {
+  background: #edf2f5;
+  cursor: grab;
+}
+.mapView .leaflet-control-zoom {
+  border: none;
+  overflow: hidden;
+  box-shadow: 0 1px 7px #22446d30;
+  border-radius: 9px;
+  margin: 14px;
+}
+.mapView .leaflet-control-zoom a {
+  color: #28405f;
+  width: 34px;
+  line-height: 34px;
+  height: 34px;
+}
+.mapView .leaflet-control-attribution {
+  font-size: 10px;
+}
+.mapView .leaflet-control-attribution a {
+  display: inline;
+  color: #244f8d;
+}
+.mapView .leaflet-control-scale {
+  margin: 0 13px 7px 0;
+}
+.mapView .leaflet-control-scale-line {
+  font:
+    500 10px 'Inter Variable',
+    sans-serif;
+  border-color: #587087;
+}
+.mapLoad {
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.pinRoot {
+  display: grid;
+  place-items: center;
+}
+.pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #1068f7;
+}
+.pin i {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 2.5px solid white;
+  background: currentColor;
+  box-shadow:
+    0 1px 5px #17375963,
+    0 0 0 5px #1068f719;
+  border-radius: 50%;
+}
+.pin.excluded {
+  color: #737c8c;
+}
+.pin.excluded i {
+  border: 3px dashed #6c7687;
+  background: white;
+  box-shadow: 0 0 0 2px white;
+}
+.pin span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-weight: 670;
+  font-size: 12px;
+  color: #213755;
+  text-shadow:
+    0 1px 2px white,
+    0 0 3px white,
+    0 0 4px white;
+  white-space: nowrap;
+  background: #fffffff2;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.pin.hospitals i {
+  background: #008467;
+  color: white;
+  font: 700 25px/19px Arial;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  box-shadow:
+    0 1px 6px #0b544544,
+    0 0 0 6px #00846725;
+}
+.pin.hospitals span {
+  color: #006044;
+  background: #f9fffc;
+  box-shadow: 0 1px 4px #174c4433;
+}
+.pin.anchor i {
+  background: #172d4e;
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+.mapStats {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: #52667f;
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+  padding: 15px 19px;
+  flex-wrap: wrap;
+}
+.mapStats span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mapStats b {
+  color: #223957;
+  font-weight: 650;
+}
+.mapStats svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 3px;
+  color: #647b9b;
+}
+.atlas aside {
+  border-left: 1px solid var(--line);
+  padding: 0 20px 16px;
+  overflow: auto;
+}
+.mapHead {
+  height: 63px;
+  border-bottom: 1px solid var(--line);
+}
+.mapHead button {
+  font-size: 12px;
+  color: #1b5bd4;
+  padding: 7px 2px;
+}
+.source {
+  font-size: 12px;
+  letter-spacing: -0.13px;
+  color: #60718b;
+  margin: 15px 0 8px;
+  font-weight: 540;
+}
+.source.radar {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.layerRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 35px;
+  font-size: 13px;
+  color: #253854;
+  font-weight: 530;
+  cursor: pointer;
+}
+.layerRow small {
+  margin-left: auto;
+  font-size: 12px;
+  color: #66758c;
+  font-weight: 470;
+  font-variant-numeric: tabular-nums;
+}
+.layerRow:has(:disabled) {
+  opacity: 0.68;
+  cursor: default;
+}
+.layerRow input {
+  appearance: none;
+  width: 31px;
+  height: 18px;
+  background: #c5cfde;
+  border-radius: 20px;
+  cursor: inherit;
+  margin: 0;
+  padding: 3px;
+  transition: background 0.15s;
+}
+.layerRow input:before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #19376030;
+  transition: transform 0.15s;
+}
+.layerRow input:checked {
+  background: var(--blue);
+}
+.layerRow input:checked:before {
+  transform: translateX(13px);
+}
+.sample {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #c7d1dc;
+  flex-shrink: 0;
+}
+.sample.roads,
+.sample.bridges {
+  height: 4px;
+  background: #aebdd2;
+  transform: rotate(-25deg);
+}
+.sample.bridges {
+  background: #d66919;
+}
+.sample.neighbourhoods {
+  background: #1068f7;
+  border-radius: 50%;
+  border: 2px solid #dceaff;
+}
+.sample.hospitals {
+  background: #008467;
+  text-align: center;
+}
+.sample.hospitals:after {
+  content: '+';
+  font: 700 15px/13px Arial;
+  color: white;
+  display: block;
+}
+.sample.anchor {
+  background: #172d4e;
+  transform: rotate(45deg) scale(0.78);
+}
+.sample.land {
+  background: #c0e2ca;
+}
+.sample.water {
+  background: #7fc5e8;
+}
+.sample.coverage {
+  background: #e7dcff;
+  border: 1.5px dashed #7640d6;
+}
+.sample.flood {
+  background: #487ef0;
+}
+.mapTip {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  margin-top: 12px;
+  padding-top: 12px;
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.mapTip svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+}
+.inspection {
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+}
+.inspection button {
+  color: var(--blue);
+  font-size: 13px;
+  margin-bottom: 18px;
+  padding-left: 0;
+}
+.inspection h2 {
+  display: block;
+  margin: 6px 0 18px;
+  font-size: 18px;
+}
+.inspection dl {
+  gap: 14px 12px;
+  line-height: 1.5;
+}
+.inspection dd {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.inspection p {
+  color: #7e581c;
+  background: #fff9eb;
+  padding: 12px;
+  border-radius: 8px;
+  line-height: 1.5;
+  font-size: 13px;
+  margin: 10px 0;
+}
+.inspection small {
+  display: block;
+  color: var(--muted);
+  margin: 12px 0;
+}
+.selectionBar {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .atlas {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  .atlas aside {
+    padding-inline: 15px;
+  }
+  .tools {
+    gap: 3px;
+    padding-inline: 10px;
+  }
+  .tools button span {
+    display: none;
+  }
+  .mapStats {
+    gap: 10px;
+  }
+  .bar nav {
+    gap: 12px;
+    margin-left: 22px;
+  }
+  .studyChoice {
+    max-width: 154px;
+  }
+  .studyChoice + .api {
+    margin-left: 12px;
+  }
+}
+@media (max-width: 800px) {
+  .atlas {
+    grid-template-columns: 1fr;
+  }
+  .atlas aside {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+  .mapHead,
+  .inspection,
+  .mapTip,
+  .source {
+    grid-column: 1/-1;
+  }
+  .atlas aside > div:has(.radar) {
+    grid-column: 1/-1;
+  }
+  .atlas.expanded {
+    inset: 5px;
+    grid-template-rows: auto auto auto;
+    overflow-y: auto;
+    display: block;
+  }
+  .expanded .mapFrame {
+    min-height: 62vh;
+  }
+  .atlas aside {
+    overflow: visible;
+  }
+  .mapStats {
+    justify-content: space-between;
+  }
+  .selectionBar {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    top: 76px;
+    left: 12px;
+    z-index: 2;
+    background: white;
+    box-shadow: 0 1px 9px #14274740;
+    padding-left: 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    max-width: 65%;
+  }
+  .expanded .selectionBar {
+    top: 130px;
+  }
+  .studyChoice {
+    max-width: 135px;
+  }
+  .bar nav {
+    margin-left: 10px;
+    gap: 4px;
+  }
+}
+@media (max-width: 680px) {
+  .bar {
+    position: relative;
+  }
+  .bar nav {
+    margin-left: 0;
+    gap: 14px;
+  }
+  .studyChoice {
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    width: 38%;
+    max-width: 152px;
+    font-size: 12px;
+    padding: 6px;
+  }
+  .studyChoice + .api {
+    margin-left: auto;
+  }
+  .atlas aside {
+    display: block;
+  }
+  .mapStats {
+    font-size: 11px;
+    justify-content: start;
+    gap: 10px;
+    padding: 12px 10px;
+  }
+  .mapStats span:last-child {
+    display: none;
+  }
+  .tools {
+    height: 54px;
+  }
+  .tools button {
+    padding: 7px;
+  }
+  .mapFrame {
+    min-height: 370px;
+  }
+  .searchBox {
+    padding: 0 7px;
+    gap: 5px;
+  }
+  .searchBox input {
+    font-size: 12px;
+  }
+  .pin span {
+    font-size: 11px;
+  }
+  .layerRow {
+    min-height: 39px;
+  }
+  .mapHead {
+    height: 50px;
+  }
+  .mapView .leaflet-control-attribution {
+    font-size: 9px;
+  }
+}
+
+.pin span {
+  box-shadow: 0 1px 4px #18375928;
+  padding: 2px 6px;
+  font-weight: 710;
+  color: #182943;
+}
+.routeStart .neighbourhoods i,
+.routeEnd .neighbourhoods i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 50% 50% 3px;
+  transform: translateY(-6px) rotate(-45deg);
+  background: radial-gradient(circle, white 0 29%, currentColor 33%);
+}
+.routeEnd .neighbourhoods {
+  color: #008467;
+}
+.routeEnd .neighbourhoods span {
+  color: #006044;
+}
+.routeStart .hospitals i {
+  box-shadow: 0 0 0 3px #146aff;
+}
+@media (max-width: 480px) {
+  .bar nav {
+    gap: 0;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+}
+
+.sample.vegetation {
+  background: #d2e9b8;
+}
+.mapView .closurePin,
+.fitClosures span {
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #df233b;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 1px 6px #6c091d55;
+  font:
+    700 23px/1 Arial,
+    sans-serif;
+}
+.mapView .closurePin::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 34px;
+  transform-origin: top center;
+  transform: translateX(-50%) rotate(42.6deg);
+  background: #df233b;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1.5px white;
+  pointer-events: none;
+}
+.mapView .closurePin span {
+  background: inherit;
+  display: grid;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  place-items: center;
+}
+.mapView .closurePin:hover {
+  background: #b6132a;
+}
+.mapView .leaflet-control-attribution {
+  max-width: min(300px, 48vw);
+  text-align: right;
+}
+.sourceLink {
+  display: inline;
+  color: var(--blue);
+}
+.fitClosures {
+  color: #b51830;
+  background: #fff0f1;
+  width: 100%;
+  font-size: 12px;
+  gap: 6px;
+}
+.fitClosures span {
+  width: 16px;
+  height: 16px;
+  border: none;
+  font-size: 15px;
+  box-shadow: none;
+}
+.fitClosures:hover {
+  background: #ffe3e6;
+  color: #940a1e;
+}
+
+
+@media (min-width: 1000px) {
+  body:has(.atlas) .wrap {
+    width: min(1540px, 96%);
+  }
+  main:has(.atlas) {
+    padding-top: 20px;
+  }
+  .mapHeading {
+    margin-bottom: 14px;
+  }
+  .atlas:not(.expanded) .mapFrame {
+    min-height: clamp(500px, 60vh, 800px);
+  }
+  .atlas .tools {
+    gap: 12px;
+  }
+  .atlas .searchBox {
+    max-width: 405px;
+  }
+}
+
+.mapView.regional .route-edge {
+  stroke-width: 7px;
+}
+.mapView.regional .route-current {
+  stroke-width: 5px;
+}
+.mapView.regional .route-bridge {
+  stroke-width: 9px;
+}
+.mapView.regional .pin span {
+  font-size: 11px;
+}
+.mapView.regional .pin:not(.hospitals) i {
+  width: 12px;
+  height: 12px;
+}
+.mapView.regional :is(.routeStart, .routeEnd) .pin i,
+.mapView.regional .pin.hospitals i {
+  width: 18px;
+  height: 18px;
+  font-size: 17px;
+  line-height: 13px;
+}

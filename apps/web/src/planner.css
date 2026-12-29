@@ -1,0 +1,423 @@
+.atlas:has(.routeSidebar) {
+  grid-template-columns: minmax(0, 1fr) 330px;
+}
+.atlas:has(.inspection) :is(.routeSidebar, .routeDetails) {
+  display: none;
+}
+.atlas.expanded .routeDetails {
+  display: none;
+}
+.tools .switchPanel {
+  background: #edf4ff;
+  color: #1659bc;
+}
+.routeSidebar,
+.routePending {
+  border-left: 1px solid var(--line);
+  padding: 0 19px 15px;
+  overflow: auto;
+  min-width: 0;
+  font-size: 13px;
+}
+.routePending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: var(--muted);
+}
+.plannerHead {
+  height: 62px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.plannerHead button,
+.sharedLine button {
+  color: var(--blue);
+  font-size: 12px;
+  padding-inline: 3px;
+}
+.planner > label {
+  display: block;
+  color: #495d77;
+  font-size: 12px;
+  font-weight: 560;
+  margin: 10px 0;
+}
+.planner select {
+  width: 100%;
+  display: block;
+  border: 1px solid #d3dce8;
+  margin-top: 5px;
+  padding: 8px;
+  color: #152b48;
+  font-size: 13px;
+  background: white;
+  cursor: pointer;
+}
+.routeDetails label,
+.altSwitch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 540;
+}
+.atlas input[type='checkbox']:not([role='switch']) {
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--blue);
+  width: 15px;
+  height: 15px;
+}
+.routeSummary {
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.baseline {
+  padding-top: 10px;
+  color: var(--muted);
+}
+.baseline b {
+  float: right;
+  color: #172640;
+}
+.baseline span {
+  display: block;
+  font-size: 11px;
+  margin-top: 5px;
+  color: #81540b;
+}
+.routeRow {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.routeRow strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 580;
+}
+.routeRow b {
+  font-size: 13px;
+  font-weight: 660;
+}
+.routeRow small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.routeRow .hazards {
+  color: #994709;
+}
+.routeRow i,
+.detour i {
+  width: 19px;
+  flex-shrink: 0;
+  border-top: 4px solid #6334ee;
+}
+.flood_aware i {
+  border-top: 4px dashed #00866d;
+}
+.backup i {
+  border-top: 4px dotted #bd5217;
+}
+.detour i, .least_exposed i {
+  border-top: 4px dotted #005aff;
+}
+.routeSummary p,
+.routeDetails p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  margin-top: 10px;
+}
+.routeDetails {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.routeDetails details {
+  padding: 14px 22px;
+  border-top: 1px solid var(--line);
+}
+.routeDetails summary {
+  font-weight: 630;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.routeDetails summary svg {
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.routeDetails summary span {
+  float: right;
+  font-size: 13px;
+  color: #394f70;
+  font-weight: 520;
+}
+.sharedLine {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  font-size: 13px;
+}
+.sharedLine span {
+  flex: 1;
+  min-width: 185px;
+  line-height: 1.5;
+}
+.sharedLine button[aria-pressed='true'] {
+  color: #965a00;
+  background: #fff5d8;
+}
+.matrix {
+  overflow: auto;
+  margin: 12px 0 0;
+}
+.matrix table {
+  min-width: 620px;
+  font-variant-numeric: tabular-nums;
+}
+.matrix td,
+.matrix th {
+  padding: 7px 12px;
+}
+.matrix th {
+  color: var(--muted);
+  font-weight: 550;
+  background: #f6f8fb;
+}
+.matrix button {
+  font-size: 13px;
+  color: var(--blue);
+  padding: 3px 0;
+}
+.matrix .picked {
+  background: #edf4ff;
+}
+@media (max-width: 1000px) {
+  .atlas:has(.routeSidebar) {
+    grid-template-columns: minmax(0, 1fr) 285px;
+  }
+  .routeSidebar {
+    padding-inline: 14px;
+  }
+  .tools > button span {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .atlas:has(.routeSidebar) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .routeSidebar {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .routeDetails summary span {
+    float: none;
+    display: block;
+  }
+  .routeDetails details {
+    padding: 12px 14px;
+  }
+  .tools {
+    gap: 3px;
+    padding-inline: 8px;
+  }
+  .tools > button {
+    padding: 6px;
+  }
+  .searchBox {
+    min-width: 0;
+  }
+}
+
+.planner {
+  position: relative;
+}
+.planner .swapPlaces {
+  position: absolute;
+  right: 12px;
+  top: 130px;
+  color: var(--blue);
+  border: 1px solid #cadbf6;
+  background: #f2f7ff;
+  box-shadow: 0 1px 3px #19396c15;
+  padding: 5px;
+  border-radius: 50%;
+}
+.planner .swapPlaces:hover {
+  background: #dcecff;
+}
+.routeRow small {
+  width: 100%;
+  text-align: right;
+}
+.routeLegend {
+  position: absolute;
+  z-index: 700;
+  bottom: 12px;
+  left: 12px;
+  background: #fffffff7;
+  padding: 8px 12px;
+  box-shadow: 0 2px 9px #18375825;
+  border-radius: 9px;
+  border: 1px solid #dce4ee;
+  pointer-events: none;
+  font-size: 11px;
+  font-weight: 570;
+}
+.routeLegend div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 20px;
+}
+.routeLegend i {
+  width: 34px;
+}
+.noBridges .bridgeKey {
+  display: none;
+}
+@media (max-width: 550px) {
+  .routeLegend {
+    bottom: 6px;
+    left: 6px;
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .routeLegend div {
+    line-height: 16px;
+    gap: 6px;
+  }
+  .routeLegend i {
+    width: 22px;
+  }
+}
+
+.routeSummary .tripStatus {
+  background: #eef5ff;
+  padding: 8px;
+  border-radius: 6px;
+  color: #234c87;
+}
+
+.routeLevels {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.routeLevels p {
+  color: var(--muted);
+  margin: 4px 0 8px;
+}
+.routeLevels button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 9px;
+  font-size: 12px;
+  color: var(--blue);
+  background: #edf4ff;
+  margin: 2px 5px 2px 0;
+}
+
+.pathComparison,
+.routeExposure {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+.pathComparison {
+  color: #184883;
+  background: #eff6ff;
+}
+.pathComparison span {
+  display: block;
+}
+.routeExposure {
+  color: #874610;
+  background: #fff4e0;
+}
+.routeSummary .nwExample {
+  margin-top: 8px;
+  padding: 5px 0;
+  font-size: 12px;
+  text-align: left;
+  color: var(--blue);
+  gap: 4px;
+}
+
+.routeDisplay {
+  margin: 12px 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.routeDisplay [role='group'] {
+  display: grid;
+  grid-template-columns: 0.9fr 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #eff4fb;
+}
+.routeDisplay button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #344d6d;
+  border-radius: 7px;
+}
+.routeDisplay button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 4px #142d581f;
+  color: #1455bd;
+}
+.routeDisplay button span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.routeDisplay button small {
+  font-size: 11px;
+  font-weight: 500;
+}
+.routeDisplay button i {
+  width: 13px;
+  border-top: 3px solid #6334ee;
+}
+.routeDisplay :is(.view-detour, .view-least_exposed) i {
+  border-top: 4px dotted #005aff;
+}
+.routeDisplay [role='group'] + .routeUnavailable {
+  margin-top: 7px;
+}
+.routeDisplay > span {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.routeUnavailable {
+  display: grid;
+  gap: 3px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #fff5e4;
+}
+.routeUnavailable, .routeLegend .noSafest {
+  color: #85450b;
+}

@@ -1,0 +1,18 @@
+{
+  "id": "toy-v1",
+  "name": "Riverside",
+  "synthetic": true,
+  "anchor": "J",
+  "origins": ["N1", "N2", "N3"],
+  "hospitals": ["H"],
+  "roads": [
+    {"unit":"west", "start":"N1", "end":"J", "length_m":100},
+    {"unit":"north", "start":"N2", "end":"J", "length_m":150},
+    {"unit":"upper", "start":"J", "end":"A", "length_m":100},
+    {"unit":"upper_exit", "start":"A", "end":"K", "length_m":100},
+    {"unit":"lower", "start":"J", "end":"B", "length_m":150},
+    {"unit":"lower_exit", "start":"B", "end":"K", "length_m":150},
+    {"unit":"bridge", "start":"K", "end":"H", "length_m":100},
+    {"unit":"clinic", "start":"N3", "end":"H", "length_m":120}
+  ]
+}

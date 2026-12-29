@@ -1,0 +1,625 @@
+body:has(.impact) {
+  background: #f2f6fb;
+}
+body:has(.impact) main.wrap {
+  padding-top: 0;
+  padding-bottom: 40px;
+  width: min(1540px, 96%);
+}
+.impact {
+  color: #172b46;
+  font-size: 14px;
+}
+.impactBanner {
+  position: relative;
+  margin: 0 calc(50% - 50vw) 14px;
+  padding: 20px max(2%, calc((100vw - 1540px) / 2)) 16px;
+  background-color: #f2f6fb;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(242, 246, 251, 0.99) 0%,
+      rgba(242, 246, 251, 0.96) 44%,
+      rgba(242, 246, 251, 0.55) 64%,
+      rgba(242, 246, 251, 0.08) 100%
+    ),
+    url('/landing-hero.webp');
+  background-size: auto, 1100px auto;
+  background-position: left top, right 28%;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid #dce6f2;
+}
+.impactBanner .eyebrow {
+  color: #135cce;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  margin-bottom: 4px;
+}
+.impactBanner h1 {
+  color: #062149;
+  font-size: clamp(24px, 2.3vw, 33px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.impactBanner p {
+  margin: 5px 0 0;
+  color: #3c536e;
+  font-size: 13.5px;
+  font-weight: 480;
+}
+.impactNotice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  margin-bottom: 12px;
+  background: #fff9e6;
+  border: 1px solid #edd99f;
+  border-radius: 10px;
+  color: #6b4c10;
+  font-size: 12.5px;
+  font-weight: 540;
+}
+.impactNotice svg {
+  color: #a16f0c;
+  flex-shrink: 0;
+}
+.impact p,
+.impact small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.impact label,
+.impactControls > div {
+  display: block;
+  font-size: 12px;
+  color: #53647c;
+  font-weight: 550;
+  min-width: 0;
+  line-height: 1.65;
+}
+.impact select {
+  display: block;
+  border: 1px solid #d2dfef;
+  border-radius: 7px;
+  color: #1b3456;
+  padding: 9px 10px;
+  font-size: 13px;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  margin-top: 4px;
+}
+.impact .heading label {
+  width: min(345px, 100%);
+}
+.activeRadarBadge {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.9fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: #ffffff;
+  border: 1px solid #d9e3f0;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #53647c;
+  box-shadow: 0 2px 6px rgba(10, 40, 90, 0.035);
+}
+.activeRadarInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.activeRadarIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #eef4ff;
+  color: #1455cf;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.activeRadarSame {
+  border-left: 1px solid #e3ebf4;
+  padding-left: 16px;
+}
+.activeRadarBadge span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.activeRadarBadge b {
+  color: #072247;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.activeRadarLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1.5px solid #2b70e0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1455cf;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.activeRadarLink:hover {
+  background: #edf4ff;
+}
+.impactControls,
+.impactStats,
+.impactGrid,
+.impactPlan {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px #173d6704;
+}
+.impactControls {
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+.impactControlItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.impactControlItem + .impactControlItem {
+  border-left: 1px solid #e5edf6;
+  padding-left: 18px;
+}
+.impactControlItem label {
+  flex: 1;
+  min-width: 0;
+}
+.impactControlIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #eef4ff;
+  color: #1455cf;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.impactCoverageMeta {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #465d78;
+}
+.impactCoverageMeta b {
+  color: #072247;
+}
+.impact a:not(.primary),
+.impact button:not(.primary),
+.impact summary {
+  color: var(--blue);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 550;
+}
+.impactStats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.impactStatCard {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 13px;
+  background: #ffffff;
+  border: 1px solid #d9e3f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(10, 40, 90, 0.035);
+  min-width: 0;
+}
+.impactStatCard > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.impactStatCard span {
+  font-size: 11.5px;
+  color: #53667f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.impactStatIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #eef4ff;
+  color: #1455cf;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.impactStats b {
+  display: block;
+  font-size: 17px;
+  color: #072247;
+  font-weight: 760;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.impactStatFlagged .impactStatIcon {
+  background: #e4f6ee;
+  color: #137c52;
+}
+.impactStatFlagged b {
+  color: #137c52;
+}
+.impactStatClosures .impactStatIcon {
+  background: #fff2e2;
+  color: #c95d16;
+}
+.impactStatClosures b {
+  color: #c95d16;
+}
+.facilityLine,
+.impactAction,
+.impactLinks {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.facilityLine {
+  background: #e7f1fd;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 18px 0;
+}
+.facilityLine svg {
+  color: #275fbb;
+}
+.impactGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  margin-bottom: 14px;
+}
+.impactGrid h2,
+.impactPlan h2 {
+  font-size: 16px;
+  font-weight: 740;
+  color: #072247;
+  gap: 9px;
+}
+.impactGrid h2 svg {
+  color: #1455cf;
+}
+.impactMapBox .row {
+  padding: 13px 18px;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #e5edf6;
+}
+.impactMapBox h2 {
+  margin-right: auto;
+}
+.inspectSelectWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 0 10px;
+  border: 1px solid #cfdbe9;
+  border-radius: 8px;
+  background: #ffffff;
+}
+.inspectSelectWrap svg {
+  color: #1455cf;
+  flex-shrink: 0;
+}
+.inspectSelectWrap select {
+  margin-top: 0;
+  border: none;
+  padding: 8px 2px;
+  background: transparent;
+}
+.inspectSummaryBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #f3f7fc;
+  border: 1px solid #dce6f2;
+  color: #3f556e !important;
+  font-size: 12.5px !important;
+}
+.inspectSummaryBox svg {
+  color: #1455cf;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.impact input {
+  vertical-align: middle;
+  accent-color: var(--blue);
+}
+.impactMap {
+  height: 430px;
+  isolation: isolate;
+  background: #edf2f6;
+}
+.impactMap .waterPreview {
+  image-rendering: pixelated;
+}
+.impactMap .leaflet-control-attribution a {
+  display: inline;
+  font-size: 10px;
+}
+.impactKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 18px;
+  padding: 12px 18px;
+  color: #455c78;
+  font-size: 12px;
+}
+.impactKey span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.impactKey i {
+  height: 4px;
+  width: 16px;
+  border-radius: 2px;
+}
+.impactKey .disruptionKey {
+  font-weight: 600;
+  color: #8f2a0e;
+}
+.impactKey .disruptionKeySwatch {
+  height: 6px;
+  background: #bd3813;
+  box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 2.5px #bd381355;
+}
+.impactKey .disruptionKey button {
+  margin-left: 2px;
+  font-size: 12px;
+  text-decoration: underline;
+}
+.waterKey {
+  padding-top: 0;
+}
+.waterKey i {
+  height: 11px;
+  width: 11px;
+  box-shadow: 0 0 0 1px #1a356221;
+}
+.inspectRoad {
+  min-width: 0;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-left: 1px solid var(--line);
+}
+.inspectRoad small {
+  overflow-wrap: anywhere;
+  margin-top: -12px;
+  font-size: 11px;
+}
+.inspectRoad dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.inspectRoad dd {
+  text-align: right;
+  color: #1a365b;
+}
+.impact .override {
+  background: #fff6e3;
+  color: #784008;
+  padding: 12px;
+  border-radius: 8px;
+}
+.impactPlan {
+  padding: 22px;
+  margin-top: 18px;
+}
+.impactPlan details {
+  margin: 14px 0 0;
+}
+.impactPlan details p,
+.impactPlan h2 + p {
+  margin-top: 7px;
+}
+.impactAction {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.impact .primary {
+  justify-content: center;
+  font-size: 14px;
+}
+.impactAccess {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 18px;
+}
+.impactScroll {
+  overflow: auto;
+  margin-top: 16px;
+}
+.impactScroll table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.impactScroll th,
+.impactScroll td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.impactScroll th {
+  color: var(--muted);
+  font-weight: 550;
+  background: #f4f7fa;
+}
+.impactScroll .uncertain {
+  color: #944608;
+  background: #fff7e5;
+  font-weight: 600;
+}
+.candidateList {
+  max-height: 160px;
+  overflow: auto;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.impact [role='alert'] {
+  color: #b33c20;
+}
+.impactPlan li,
+.candidateList button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  text-align: left;
+}
+@media (max-width: 1140px) {
+  .impactStats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .impactControls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .impactControlItem + .impactControlItem {
+    border-left: none;
+    padding-left: 0;
+  }
+}
+@media (max-width: 985px) {
+  nav {
+    margin-left: 20px;
+    gap: 12px;
+  }
+  .activeRadarBadge {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .activeRadarSame {
+    border-left: none;
+    padding-left: 0;
+  }
+}
+@media (max-width: 830px) {
+  nav svg {
+    display: none;
+  }
+  .impactGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inspectRoad {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 680px) {
+  nav {
+    justify-content: space-between;
+    gap: 0;
+    margin-left: 0;
+  }
+  nav a {
+    font-size: 13px;
+    padding: 0 3px;
+  }
+  .impactStats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .impactControls {
+    grid-template-columns: 1fr;
+  }
+  .impactMap {
+    height: 350px;
+  }
+  .impactMapBox .row {
+    gap: 8px;
+    padding: 12px;
+  }
+  .impactMapBox h2 {
+    width: 100%;
+  }
+  .impactPlan,
+  .inspectRoad {
+    padding: 16px;
+  }
+  .impactLinks {
+    flex-wrap: wrap;
+  }
+  .validation .sectionHead {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px;
+  }
+}
+
+.impactExplanation {
+  color: #425774;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 10px 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.impactExplanation p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: #425774;
+}
+.impactExplanation svg {
+  color: #4b6280;
+  flex-shrink: 0;
+}
+.impactExplanation button {
+  padding: 2px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 640;
+}
+.activeRadarBadge select {
+  max-width: 100%;
+  font-size: 13px;
+  padding: 7px 10px;
+}

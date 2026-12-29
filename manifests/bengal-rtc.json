@@ -1,0 +1,74 @@
+[
+  {
+    "path": "data/raw/phase51/BengalPrior_20200507_RTC.tif",
+    "sha256": "8bc83477fc17c059d07ce83df41395b1d09fce0feff26c788ddc8003d9f4f33e",
+    "bytes": 4349506,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20200507T121229_20200507T121254_032459_03C246_rtc",
+    "source_date": "2020-05-07",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2020/5/7/IW/DV/S1A_IW_GRDH_1SDV_20200507T121229_20200507T121254_032459_03C246_4BAF/measurement/iw-vv.rtc.tiff",
+        "checksum": "967e5947e921ae8ef59746f6a7ede23a"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2020/5/7/IW/DV/S1A_IW_GRDH_1SDV_20200507T121229_20200507T121254_032459_03C246_4BAF/measurement/iw-vh.rtc.tiff",
+        "checksum": "ccbe03920f1cf50d0933cabe4055038e"
+      }
+    }
+  },
+  {
+    "path": "data/raw/phase51/BengalPrior_20200519_RTC.tif",
+    "sha256": "f92193d0cae258ea9cd408914ca5a7d6bbdc2f73c091c57d3cb5d22fd5a3e663",
+    "bytes": 4365194,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20200519T121230_20200519T121255_032634_03C797_rtc",
+    "source_date": "2020-05-19",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2020/5/19/IW/DV/S1A_IW_GRDH_1SDV_20200519T121230_20200519T121255_032634_03C797_9AA8/measurement/iw-vv.rtc.tiff",
+        "checksum": "d8d2083b78ddffae09e7019cd51f6353"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2020/5/19/IW/DV/S1A_IW_GRDH_1SDV_20200519T121230_20200519T121255_032634_03C797_9AA8/measurement/iw-vh.rtc.tiff",
+        "checksum": "797dda1ba0091e62179f922cef13e9db"
+      }
+    }
+  },
+  {
+    "path": "data/raw/phase51/Canning_20200525_RTC.tif",
+    "sha256": "efe1233cace4deef7f28ad3a7e5caffc158a86b77e8276d8db39effcf886c58f",
+    "bytes": 4344172,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1B_IW_GRDH_1SDV_20200525T121151_20200525T121216_021738_029423_rtc",
+    "source_date": "2020-05-25",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2020/5/25/IW/DV/S1B_IW_GRDH_1SDV_20200525T121151_20200525T121216_021738_029423_93ED/measurement/iw-vv.rtc.tiff",
+        "checksum": "82d52a9d64834e302ba0bc93383fe551"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2020/5/25/IW/DV/S1B_IW_GRDH_1SDV_20200525T121151_20200525T121216_021738_029423_93ED/measurement/iw-vh.rtc.tiff",
+        "checksum": "868e71b46d27f604f6dea9bc7cc30f63"
+      }
+    }
+  },
+  {
+    "path": "data/raw/phase51/Canning_20200531_RTC.tif",
+    "sha256": "5e55bc6028680295d6143ee71d03f8fa31ecf0078099f4ccbbe1afb182fa3e42",
+    "bytes": 4340504,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20200531T121231_20200531T121256_032809_03CCE0_rtc",
+    "source_date": "2020-05-31",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2020/5/31/IW/DV/S1A_IW_GRDH_1SDV_20200531T121231_20200531T121256_032809_03CCE0_2339/measurement/iw-vv.rtc.tiff",
+        "checksum": "6f2d05f390944b09234a1c0d364d3cfd"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2020/5/31/IW/DV/S1A_IW_GRDH_1SDV_20200531T121231_20200531T121256_032809_03CCE0_2339/measurement/iw-vh.rtc.tiff",
+        "checksum": "b7c06e5c22246506fa0bb77a0347c3c9"
+      }
+    }
+  }
+]

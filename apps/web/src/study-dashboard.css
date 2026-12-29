@@ -1,0 +1,543 @@
+/* Study Map dashboard shell matching FloodLens executive layout */
+html {
+  scrollbar-gutter: stable;
+}
+header.studyDashHeader .wrap {
+  width: min(1540px, 96%);
+}
+.studyDashHeader .bar {
+  height: 64px;
+}
+.studyDashHeader .brand {
+  color: #04234a;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  gap: 8px;
+}
+.studyDashHeader .brand img {
+  margin-right: 0;
+}
+.studyDashHeader nav {
+  margin-left: clamp(20px, 3vw, 44px);
+  gap: clamp(8px, 1.5vw, 22px);
+}
+.studyDashHeader nav a {
+  padding: 0 12px;
+  font-size: 13.5px;
+  font-weight: 580;
+  color: #364b68;
+}
+.studyDashHeader nav a[aria-current] {
+  color: #1455cf;
+  background: #eff5ff;
+  font-weight: 660;
+}
+.studyDashHeader nav a[aria-current]:after {
+  height: 3px;
+  background: #1455cf;
+}
+.studyHeaderPill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #d4dfec;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #152b48;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.studyHeaderPill svg {
+  color: #152b48;
+}
+.studyDashHeader .studyChoice {
+  margin-left: auto;
+  border: 1px solid #d4dfec;
+  border-radius: 9px;
+  padding: 6px 10px;
+  background: #ffffff;
+  color: #152b48;
+  font-weight: 600;
+}
+.studyDashHeader .switchEvent {
+  margin-left: 10px;
+  color: #1c3556;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.studyDashHeader .switchEvent:hover {
+  background: #eff5ff;
+  color: #1455cf;
+}
+
+/* Soft aerial banner header */
+body:has(.studyOverview) {
+  background: #f2f6fb;
+}
+body:has(.studyOverview) main.wrap {
+  padding-top: 0;
+  padding-bottom: 34px;
+  width: min(1540px, 96%);
+}
+.studyOverview {
+  position: relative;
+}
+.studyBanner {
+  position: relative;
+  margin: 0 calc(50% - 50vw) 14px;
+  padding: 20px max(2%, calc((100vw - 1540px) / 2)) 16px;
+  background-color: #f2f6fb;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(242, 246, 251, 0.99) 0%,
+      rgba(242, 246, 251, 0.96) 44%,
+      rgba(242, 246, 251, 0.55) 64%,
+      rgba(242, 246, 251, 0.08) 100%
+    ),
+    url('/landing-hero.webp');
+  background-size: auto, 1100px auto;
+  background-position: left top, right 28%;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid #dce6f2;
+}
+.studyBanner .eyebrow {
+  color: #135cce;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  margin-bottom: 4px;
+}
+.studyBanner h1 {
+  color: #062149;
+  font-size: clamp(24px, 2.3vw, 33px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.studyBanner p {
+  margin: 5px 0 0;
+  color: #3c536e;
+  font-size: 13.5px;
+  font-weight: 480;
+}
+
+/* 4 KPI stat cards */
+.kpiRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.kpiCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 18px;
+  background: #ffffff;
+  border: 1px solid #d9e3f0;
+  border-radius: 13px;
+  box-shadow: 0 2px 8px rgba(10, 40, 90, 0.04);
+}
+.kpiIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: #eef4ff;
+  color: #1455cf;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.kpiText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.kpiText span {
+  font-size: 12px;
+  color: #4b617b;
+  font-weight: 560;
+}
+.kpiText b {
+  font-size: clamp(19px, 1.7vw, 24px);
+  font-weight: 780;
+  color: #072247;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Override StudyMap outer container into a clean multi-card dashboard */
+.studyOverview .atlas:not(.expanded) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(255px, 0.72fr) minmax(255px, 0.68fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.studyOverview .atlas:not(.expanded).layersOnly,
+.studyOverview .atlas:not(.expanded):has(.inspection) {
+  grid-template-columns: minmax(0, 1fr) 315px;
+}
+.studyOverview .atlas:not(.expanded) .mapMain {
+  background: #ffffff;
+  border: 1px solid #d6e1ee;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(10, 40, 90, 0.05);
+}
+.studyOverview .atlas:not(.expanded) .mapFrame {
+  min-height: 440px;
+}
+.studyOverview .atlas:not(.expanded) .tools {
+  height: 54px;
+}
+.studyOverview .atlas:not(.expanded) .mapStats {
+  display: none;
+}
+.studyOverview .atlas:not(.expanded) aside {
+  background: #ffffff;
+  border: 1px solid #d6e1ee;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(10, 40, 90, 0.05);
+  overflow: auto;
+}
+
+/* Middle & Right card split (Route Planner | Route Summary) */
+.studyOverview .atlas:not(.expanded) .routeSidebar {
+  display: contents;
+}
+.studyOverview .atlas:not(.expanded) .routePending {
+  grid-column: span 2;
+  background: #ffffff;
+  border: 1px solid #d6e1ee;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(10, 40, 90, 0.05);
+}
+.studyOverview .atlas:not(.expanded) .planner {
+  grid-column: 2;
+  grid-row: 1;
+  background: #ffffff;
+  border: 1px solid #d6e1ee;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(10, 40, 90, 0.05);
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 14px;
+}
+.studyOverview .atlas:not(.expanded) .plannerHead {
+  height: auto;
+  padding: 13px 16px;
+  margin-bottom: 10px;
+  background: #0b3d91;
+  color: #ffffff;
+  border-bottom: none;
+}
+.studyOverview .atlas:not(.expanded) .plannerHead h2 {
+  color: #ffffff;
+  font-size: 15.5px;
+  gap: 8px;
+}
+.studyOverview .atlas:not(.expanded) .plannerHead h2 svg {
+  color: #ffffff;
+}
+.studyOverview .atlas:not(.expanded) .plannerHead button {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+.studyOverview .atlas:not(.expanded) .plannerHead button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+.studyOverview .atlas:not(.expanded) .planner > label {
+  margin: 6px 16px;
+  color: #364d6b;
+  font-size: 12px;
+  font-weight: 620;
+}
+.studyOverview .atlas:not(.expanded) .planner select {
+  border: 1px solid #cfdbe9;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-weight: 560;
+}
+.studyOverview .atlas:not(.expanded) .planner .swapPlaces {
+  position: absolute;
+  right: 22px;
+  top: 112px;
+}
+.studyOverview .atlas:not(.expanded) .planner .editTools,
+.studyOverview .atlas:not(.expanded) .planner .fitClosures,
+.studyOverview .atlas:not(.expanded) .planner .editHint,
+.studyOverview .atlas:not(.expanded) .planner .saveError {
+  margin-inline: 16px;
+}
+.studyOverview .atlas:not(.expanded) .planner .fitClosures {
+  width: calc(100% - 32px);
+  margin-top: 6px;
+}
+
+/* Route Summary card */
+.studyOverview .atlas:not(.expanded) .routeSummaryCard {
+  grid-column: 3;
+  grid-row: 1;
+  background: #ffffff;
+  border: 1px solid #d6e1ee;
+  border-radius: 14px;
+  overflow: auto;
+  box-shadow: 0 3px 12px rgba(10, 40, 90, 0.05);
+  padding: 13px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.routeSummaryHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #072247;
+}
+.routeSummaryHead h2 {
+  font-size: 15.5px;
+  font-weight: 740;
+  color: #072247;
+}
+.routeSummaryHead svg {
+  color: #1455cf;
+}
+.studyOverview .atlas:not(.expanded) .routeDisplay {
+  margin: 0;
+}
+.studyOverview .atlas:not(.expanded) .routeDisplay [role='group'] {
+  background: #eff4fb;
+  border: 1px solid #dde6f2;
+  padding: 3px;
+  border-radius: 9px;
+}
+.studyOverview .atlas:not(.expanded) .routeDisplay button[aria-pressed='true'] {
+  background: #e6f0ff;
+  color: #1455cf;
+  box-shadow: inset 0 0 0 1px #5d92f2;
+}
+.summaryMetricList {
+  display: flex;
+  flex-direction: column;
+}
+.summaryMetric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 2px;
+  border-bottom: 1px solid #edf2f8;
+  font-size: 13px;
+  color: #3d526d;
+}
+.summaryMetric span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.summaryMetric svg {
+  color: #1455cf;
+  flex-shrink: 0;
+}
+.summaryMetric b {
+  color: #072247;
+  font-size: 14px;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+}
+.summaryCallout {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-weight: 560;
+}
+.summaryCallout svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.summaryCalloutOk {
+  background: #e5f6ec;
+  color: #146a40;
+}
+.summaryCalloutWarn {
+  background: #fff4df;
+  color: #87470f;
+}
+.summaryCalloutInfo {
+  background: #edf4ff;
+  color: #174da8;
+}
+.summaryMore {
+  border-top: 1px solid #edf2f8;
+  padding-top: 8px;
+  margin-top: auto;
+}
+.summaryMore summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 640;
+  color: #1455cf;
+  list-style-position: inside;
+}
+.summaryMore .routeSummary {
+  border-top: none;
+  margin-top: 6px;
+}
+
+/* Bottom 2-column row: Routes table (left) + Road Impact (right) */
+.studyOverview .atlas:not(.expanded) .routeDetails {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  background: transparent;
+}
+.studyOverview .atlas:not(.expanded) .routeDetails > .routesCard {
+  order: 1;
+  background: #ffffff;
+  border: 1px solid #d6e1ee;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(10, 40, 90, 0.05);
+  padding: 16px 18px 18px;
+  overflow: hidden;
+  border-top: 1px solid #d6e1ee;
+}
+.studyOverview .atlas:not(.expanded) .routeDetails > .impacts {
+  order: 2;
+  background: #ffffff;
+  border: 1px solid #d6e1ee;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(10, 40, 90, 0.05);
+  padding: 16px 18px 18px;
+  border-top: 1px solid #d6e1ee;
+}
+.routesCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.routesCardHead h2 {
+  color: #072247;
+  font-size: 16px;
+  font-weight: 740;
+}
+.routesCardHead h2 svg {
+  color: #1455cf;
+}
+.routesCardMeta {
+  font-size: 12.5px;
+  color: #465d78;
+  font-weight: 560;
+}
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 660;
+}
+.statusPillOk {
+  background: #dff5e8;
+  color: #156e43;
+}
+.statusPillBad {
+  background: #ffe2df;
+  color: #9e2222;
+}
+.statusPillNeutral {
+  background: #eef2f7;
+  color: #4a5e78;
+}
+.studyOverview .matrix table {
+  min-width: 560px;
+}
+.studyOverview .matrix th {
+  background: #f3f6fb;
+  color: #364b68;
+  font-weight: 650;
+  font-size: 12px;
+  padding: 9px 10px;
+}
+.studyOverview .matrix td {
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
+.studyOverview .matrix button {
+  font-weight: 650;
+}
+.studyOverview .matrix tr:last-child td {
+  border-bottom: none;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 1240px) {
+  .studyOverview .atlas:not(.expanded) {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 310px);
+  }
+  .studyOverview .atlas:not(.expanded) .mapMain {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .studyOverview .atlas:not(.expanded) .planner {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .studyOverview .atlas:not(.expanded) .routeSummaryCard {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .studyOverview .atlas:not(.expanded) .routeDetails {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 960px) {
+  .kpiRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studyHeaderPill {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .studyOverview .atlas:not(.expanded) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studyOverview .atlas:not(.expanded) .mapMain,
+  .studyOverview .atlas:not(.expanded) .planner,
+  .studyOverview .atlas:not(.expanded) .routeSummaryCard,
+  .studyOverview .atlas:not(.expanded) .routeDetails {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .studyBanner {
+    background-image: linear-gradient(180deg, rgba(242, 246, 251, 0.96), rgba(242, 246, 251, 0.96));
+  }
+}
+@media (max-width: 560px) {
+  .kpiRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

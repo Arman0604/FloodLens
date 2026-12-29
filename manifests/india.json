@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "event": "India",
+  "s1_date": "2016-08-12",
+  "train": [
+    "India_285297",
+    "India_773682"
+  ],
+  "valid": [
+    "India_1018317"
+  ],
+  "imagery_only": [
+    "India_5575237",
+    "India_627783",
+    "India_3227107"
+  ],
+  "radar_units": "dB",
+  "reference": "India_Assam_JRC2015.tif",
+  "water_policy": "assam-water-v1",
+  "road_probe": {
+    "tile": "India_285297",
+    "snapshot": "2026-12-21",
+    "osm": "nagaon.osm",
+    "bounds": [
+      92.665,
+      26.262427,
+      92.7693787,
+      26.36
+    ],
+    "place_id": "11132408209",
+    "origin_node": "12578922106",
+    "hospital_id": "7153255125",
+    "hospital_node": "9919169685",
+    "synthetic_hospital": false,
+    "close": {
+      "way": "1082320811",
+      "nodes": [
+        "9919169682",
+        "9919169683"
+      ]
+    }
+  }
+}

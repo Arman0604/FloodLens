@@ -1,0 +1,14 @@
+{
+  "study_version": "nagaon-v1",
+  "graph_sha256": "ce9d6e21dfbceb0b83b85e3937039f951bd9170f3f4d3f872cf27926a7948ca6",
+  "run_id": "fixture-flag-v1",
+  "source": "synthetic",
+  "observation_date": null,
+  "model": null,
+  "policy": "strict-segment-v1",
+  "coverage": "1",
+  "radius_m": 25,
+  "band_complete": true,
+  "overlap_m": { "w219019167.17.1133672850-1133672924": "0.00001" },
+  "near_mm": { "w111994928.2.1133672793-2282239569": 80000 }
+}

@@ -1,0 +1,50 @@
+{
+  "3749219130": {
+    "layer": "neighbourhoods",
+    "name": "Canning railway station"
+  },
+  "8999700674": {
+    "layer": "neighbourhoods",
+    "name": "Matla Halt"
+  },
+  "10789525648": {
+    "layer": "neighbourhoods",
+    "name": "Matla"
+  },
+  "10793552176": {
+    "layer": "neighbourhoods",
+    "name": "Khas Kumarkhali"
+  },
+  "9507211147": {
+    "layer": "neighbourhoods",
+    "name": "North junction"
+  },
+  "4004157019": {
+    "layer": "neighbourhoods",
+    "name": "North riverside junction"
+  },
+  "9544108756": {
+    "layer": "neighbourhoods",
+    "name": "East junction"
+  },
+  "10789469527": {
+    "layer": "neighbourhoods",
+    "name": "Dighirpar"
+  },
+  "10793473830": {
+    "layer": "neighbourhoods",
+    "name": "Kara Kati"
+  },
+  "10793514901": {
+    "layer": "neighbourhoods",
+    "name": "Nikarighata"
+  },
+  "10795466577": {
+    "layer": "neighbourhoods",
+    "name": "Kathalberia"
+  },
+  "w836678829": {
+    "layer": "hospitals",
+    "name": "Canning Sub-Divisional Hospital"
+  }
+}

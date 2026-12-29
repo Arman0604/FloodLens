@@ -1,0 +1,47 @@
+{
+  "split": "optional_weak_train",
+  "event": "India",
+  "ignore": -1,
+  "rights": "Sen1Floods11, local use only",
+  "pairs": [
+    {
+      "tile": "India_5575237",
+      "radar": "data/raw/India_5575237_S1Weak.tif",
+      "radar_sha256": "803ffd7b07fbc1038033cf0b2e6c675446950035e31d885795b9f66da551ffc6",
+      "label": {
+        "path": "data/raw/phase51/India_5575237_S2IndexLabelWeak.tif",
+        "sha256": "65824a04bdaf27a7500350d2d25bf04d389b4749971f64bd455f039a9b8eb840",
+        "bytes": 12714,
+        "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S2IndexLabelWeak/India_5575237_S2IndexLabelWeak.tif"
+      },
+      "usable": 244128,
+      "water": 27260
+    },
+    {
+      "tile": "India_627783",
+      "radar": "data/raw/India_627783_S1Weak.tif",
+      "radar_sha256": "0bbe835c7d2dfe2fbbf247b4998814687718d92b80b5d5d74cc03e9fbeb616d0",
+      "label": {
+        "path": "data/raw/phase51/India_627783_S2IndexLabelWeak.tif",
+        "sha256": "4c26cf36313c59e766f0c358e16d453139c26fe2631c0ba6edb74008bd78d280",
+        "bytes": 14108,
+        "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S2IndexLabelWeak/India_627783_S2IndexLabelWeak.tif"
+      },
+      "usable": 259522,
+      "water": 39113
+    },
+    {
+      "tile": "India_3227107",
+      "radar": "data/raw/India_3227107_S1Weak.tif",
+      "radar_sha256": "95268cf59c754aa3ad7b63e08a18210dae92ec6ba92f7eae3121df6ecd268081",
+      "label": {
+        "path": "data/raw/phase51/India_3227107_S2IndexLabelWeak.tif",
+        "sha256": "a7467d5d1559901790d393ff4260d2245bff1f87bd064a34220558deb1d4642a",
+        "bytes": 10256,
+        "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S2IndexLabelWeak/India_3227107_S2IndexLabelWeak.tif"
+      },
+      "usable": 193884,
+      "water": 1830
+    }
+  ]
+}

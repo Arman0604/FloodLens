@@ -1,0 +1,85 @@
+# Python environments and caches
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Web dependencies and generated output
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Local studies, downloaded datasets, models and results
+data/raw/
+data/prepared/
+data/models/
+data/runs/
+data/exports/
+data/local/
+data/archive/
+data/sources/
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-wal
+*.db-shm
+*.pt
+*.pth
+*.ckpt
+*.tif
+*.tiff
+*.log
+
+# Local credentials. Only commit example files with placeholder values.
+.env
+.env.*
+*.env
+!.env.example
+!.env.*.example
+!.env.template
+.secrets/
+secrets/
+secrets.*
+credentials/
+credentials*.json
+client_secret*.json
+service-account*.json
+service_account*.json
+token.json
+[Aa][Pp][Ii][ _-][Kk][Ee][Yy]*
+[Aa][Pp][Ii][Kk][Ee][Yy]*
+*[-_.][Aa][Pp][Ii][_-][Kk][Ee][Yy]*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+.netrc
+.npmrc
+
+# Private planning notes. Keep runtime manifests and public guides in Git.
+/plans/
+/planning/
+/docs/plans/
+/docs/progress.md
+*[Ii]mplementation[Pp]lan*.md
+*[Bb]uild[Pp]lan*.md
+*[Ii]mplementation[ _-][Pp]lan*.*
+*[Bb]uild[ _-][Pp]lan*.*
+*[Bb]uilding[ _-][Pp]lan*.*
+*[Bb]uild[ _-][Gg]uide*.*
+*[Ff]lood[Ll]ens*-[Pp]hase-*.md
+
+# Local editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

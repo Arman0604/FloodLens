@@ -1,0 +1,364 @@
+body:has(.experiments) {
+  background: #f2f6fb;
+}
+body:has(.experiments) main.wrap {
+  padding-top: 0;
+  padding-bottom: 44px;
+  width: min(1540px, 96%);
+}
+.experiments {
+  padding: 0 0 24px;
+}
+.expBanner {
+  position: relative;
+  margin: 0 calc(50% - 50vw) 14px;
+  padding: 20px max(2%, calc((100vw - 1540px) / 2)) 16px;
+  background-color: #f2f6fb;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(242, 246, 251, 0.99) 0%,
+      rgba(242, 246, 251, 0.96) 44%,
+      rgba(242, 246, 251, 0.55) 64%,
+      rgba(242, 246, 251, 0.08) 100%
+    ),
+    url('/landing-hero.webp');
+  background-size: auto, 1100px auto;
+  background-position: left top, right 28%;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid #dce6f2;
+}
+.expBanner .eyebrow {
+  color: #135cce;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  margin-bottom: 4px;
+}
+.expBanner h1 {
+  color: #062149;
+  font-size: clamp(24px, 2.3vw, 33px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.expBanner p {
+  margin: 5px 0 0;
+  color: #3c536e;
+  font-size: 13.5px;
+  font-weight: 480;
+}
+.expWarningBar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  margin-bottom: 12px;
+  background: #fff9e6;
+  border: 1px solid #edd99f;
+  border-radius: 10px;
+  color: #6b4c10;
+  font-size: 12.5px;
+  font-weight: 540;
+}
+.expWarningBar svg {
+  color: #a16f0c;
+  flex-shrink: 0;
+}
+.expToolsCard {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #d9e3f0;
+  border-radius: 12px;
+  padding: 11px 16px;
+  box-shadow: 0 2px 6px rgba(10, 40, 90, 0.035);
+  margin-bottom: 12px;
+}
+.expRunField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 18px;
+}
+.expRunField span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #4b617b;
+}
+.expReplayCell {
+  border-left: 1px solid #e1eaf4;
+  padding-left: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.expReplayBtn {
+  color: #0b3d91;
+  font-size: 14px;
+  font-weight: 660;
+  padding: 8px 18px;
+  border-radius: 8px;
+}
+.expReplayBtn:hover:not(:disabled) {
+  background: #edf4ff;
+}
+.expRunActionRow {
+  margin-bottom: 14px;
+}
+.expRunBtn {
+  min-width: 195px;
+  border-radius: 9px;
+}
+.expStatusLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.experiments p { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 9px 0 }
+.experiments [role=alert] { color: #a3311e }
+.expInfoLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #3f556e !important;
+  font-size: 12.5px !important;
+  margin: 12px 0 !important;
+}
+.expInfoLine svg {
+  color: #4b6280;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.experiments .expNotice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #fff6df;
+  border: 1px solid #edd99f;
+  color: #70490f;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-weight: 550;
+}
+.experiments .expNotice svg {
+  color: #a16f0c;
+  flex-shrink: 0;
+}
+.expFailure summary { color: var(--blue); font-size: 13px; cursor: pointer }
+.expCard {
+  background: white;
+  margin: 14px 0;
+  border-radius: 14px;
+  border: 1px solid #d5e0ec;
+  box-shadow: 0 3px 12px rgba(10, 40, 90, 0.045);
+  padding: 20px 22px;
+}
+.expCard h2 {
+  font-size: 17.5px;
+  font-weight: 760;
+  color: #072247;
+}
+.expCard h2 svg {
+  color: #1455cf;
+}
+.expCardTitle p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+}
+.expCard h3 {
+  font-size: 15px;
+  font-weight: 740;
+  color: #072247;
+  margin: 0 0 8px;
+}
+.expCard h3 svg {
+  color: #1455cf;
+}
+.expBar, .expTabs, .expCard a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.expBar { justify-content: space-between; margin-bottom: 14px }
+.expControlsBar {
+  padding-top: 4px;
+}
+.expCard a { gap: 7px; color: var(--blue); font-size: 13px; font-weight: 640 }
+.expJsonLink {
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.expJsonLink:hover {
+  background: #edf4ff;
+}
+.experiments select {
+  padding: 9px 12px;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #ced9e7;
+  border-radius: 8px;
+  background: white;
+  color: #0b274d;
+  font: inherit;
+  font-weight: 580;
+}
+.expTabs {
+  padding: 4px;
+  gap: 3px;
+  border-radius: 9px;
+  background: #f1f5fb;
+  border: 1px solid #dfe8f3;
+}
+.expTabs button { font-size: 13px; color: #3d526d; padding: 7px 14px; border-radius: 7px; }
+.expTabs [aria-pressed=true] {
+  color: #1455cf;
+  font-weight: 680;
+  background: #e6f0ff;
+  box-shadow: inset 0 0 0 1px #5c91f2;
+}
+.expStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.expStatCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 11px;
+  background: #f7faff;
+  border: 1px solid #dde7f3;
+  padding: 13px 15px;
+  min-width: 0;
+}
+.expStatCard > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.expStatCard > div span {
+  font-size: 12px;
+  color: #53667f;
+  font-weight: 560;
+}
+.expStatCard b {
+  color: #072247;
+  font-size: 18px;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+}
+.expStatIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: #eef4ff;
+  color: #1455cf;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.expStatExcluded .expStatIcon {
+  background: #e4f6ee;
+  color: #137c52;
+}
+.expScroll {
+  overflow: auto;
+  margin: 14px 0;
+  border: 1px solid #e1e9f3;
+  border-radius: 11px;
+}
+.expScroll table {
+  min-width: 870px;
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.expScroll td, .expScroll th {
+  padding: 11px 12px;
+  text-align: right;
+  border-bottom: 1px solid #ebf0f7;
+}
+.expScroll tbody tr:last-child td {
+  border-bottom: none;
+}
+.expScroll th {
+  background: #f3f6fb;
+  color: #364b68;
+  font-size: 12px;
+  font-weight: 660;
+}
+.expScroll :is(td,th):first-child { text-align: left }
+.expScroll button { padding: 3px 0; font-size: 13px; color: #1455cf; font-weight: 660; white-space: nowrap }
+.expScroll .chosen { background: #e3efff }
+.expMeterTrack {
+  display: block;
+  width: 78px;
+  height: 5px;
+  margin: 4px 0 0 auto;
+  border-radius: 999px;
+  background: #e3ebf5;
+  overflow: hidden;
+}
+.expMeter {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1d64dc, #0c8a8c);
+}
+.expDetail, .expFailure {
+  padding: 16px 18px;
+  background: #f5f8fd;
+  border: 1px solid #dce6f2;
+  border-radius: 11px;
+  overflow-wrap: anywhere;
+  margin: 14px 0 0;
+}
+.expDetail p {
+  color: #2c435f;
+  margin: 6px 0;
+}
+.expDetail p b {
+  color: #072247;
+}
+.expFailure code { display: block; color: #78431f }
+.expFailure .secondary { background: white }
+@media (min-width:681px) and (max-width:1100px) {
+  .bar nav { margin-left:16px; gap:10px }
+  .bar nav svg { display:none }
+  .bar nav a { font-size:13px }
+}
+@media (max-width:860px) {
+  .expBanner {
+    background-image: linear-gradient(180deg, rgba(242, 246, 251, 0.96), rgba(242, 246, 251, 0.96));
+  }
+  .expToolsCard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .expRunField {
+    padding-right: 0;
+  }
+  .expReplayCell {
+    border-left: none;
+    border-top: 1px solid #e1eaf4;
+    padding: 10px 0 0;
+  }
+  .expStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width:740px) {
+  .expTabs { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); width:100% }
+  .expStatCard b { font-size:15px }
+  .expCard, .expStatCard, .expDetail { padding:12px }
+  .expTabs button { justify-content:center; padding:8px 3px }
+  .expRunBtn { width: 100%; }
+}
+@media (max-width:410px) {
+  .bar nav a { padding:0; font-size:12px }
+}

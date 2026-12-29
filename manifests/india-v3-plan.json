@@ -1,0 +1,28 @@
+{
+  "architectures": {
+    "assam-nested-v3": 8,
+    "assam-atrous-v3": 8
+  },
+  "seed": 9321,
+  "epochs": 24,
+  "steps": 20,
+  "validate_every": 8,
+  "batch": 4,
+  "crop": 96,
+  "recipes": [
+    {
+      "lr": 0.003,
+      "dice": 0.5
+    },
+    {
+      "lr": 0.0015,
+      "dice": 0.7
+    }
+  ],
+  "weight_decay": 0.01,
+  "eta_min": 0.0001,
+  "training": "39 official India train chips except India_285297, plus the original training RTC view. Training-only standardisation per radar type.",
+  "selection": "Choose the best recipe per architecture at epoch 8 on pooled sigma0 validation water IoU, then train it until epoch 24. Keep the best pooled sigma0 validation epoch for each architecture. Select the primary model on validation only. Ties favour the first. Calibrate RTC separately on the original four areas.",
+  "thresholds": "0.05 to 0.95 in steps of 0.05, ties closest to 0.5 then lower.",
+  "evaluation": "One locked comparison of all six checkpoints and both baselines on all 14 India test chips, using pooled binary water IoU on the common 10 metre grid, with F1, recall and precision. No test-time tuning."
+}

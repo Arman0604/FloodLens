@@ -1,0 +1,236 @@
+"""Validated multipart uploads and local catalogue replay."""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Annotated, BinaryIO
+from uuid import uuid4
+
+from fastapi import APIRouter, File, Form, UploadFile
+from fastapi.responses import FileResponse, Response
+from pydantic import BaseModel
+
+from ..db import BENGAL, CUSTOM, STUDY_ID, connect
+from ..layers import error
+from ..learning.registry import Detector, catalog, checked
+from ..models import Job, Problem, Study
+from ..prepare import checksum
+from .process import Report, input_digest
+from .profile import (
+    MANIFESTS,
+    PLAN,
+    RAW,
+    REGION_LABELS,
+    RTC,
+    Header,
+    InvalidScene,
+    Limits,
+    Region,
+    RegionInfo,
+    approved,
+    bounds_overlap,
+    inspect,
+    limits,
+    region_bounds,
+    region_catalog,
+    sample_name,
+)
+
+TILES = (
+    tuple(RTC)
+    if BENGAL or CUSTOM
+    else (*RTC, *json.loads((MANIFESTS / "nagaon.json").read_bytes())["footprints"])
+)
+
+
+class Scene(BaseModel):
+    job: Job
+    header: Header
+
+
+class Inventory(BaseModel):
+    detectors: list[Detector]
+    regions: list[RegionInfo]
+    samples: list[str]
+    sample_dates: dict[str, date]
+    acquired: date
+    limits: Limits
+    scenes: list[Scene]
+
+
+def study_for(db: Path, id: str) -> tuple[Study, str]:
+    with connect(db) as conn:
+        row = conn.execute("SELECT payload,digest FROM india_studies WHERE id=?", (id,)).fetchone()
+    if id != STUDY_ID or not row:
+        raise InvalidScene("unsupported_study", "Choose the prepared study.", "study_id")
+    return Study.model_validate_json(row["payload"]), row["digest"]
+
+
+def store(
+    db: Path,
+    study: Study,
+    version: str,
+    stream: BinaryIO,
+    acquired: date,
+    predictor: str,
+    region: Region = "full",
+) -> Job:
+    geo = study.geography
+    assert geo
+    home = db.parent / "scenes"
+    home.mkdir(parents=True, exist_ok=True)
+    uid = uuid4().hex
+    with TemporaryDirectory(dir=home) as scratch:
+        staged = Path(scratch) / "scene"
+        staged.mkdir()
+        path = staged / "input.tif"
+        cap = limits().max_bytes
+        with path.open("xb") as out:
+            while chunk := stream.read(1024 * 1024):
+                if out.tell() + len(chunk) > cap:
+                    raise InvalidScene(
+                        "too_large", "GeoTIFF exceeds the upload byte limit.", status=413
+                    )
+                out.write(chunk)
+        policy = checked(predictor)[1]["operating_policy"] if predictor != "baseline" else None
+        header = inspect(path, acquired, geo.bounds).model_copy(
+            update={"predictor": predictor, "decision_policy": policy, "region": region}
+        )
+        if region != "full" and not bounds_overlap(
+            header.bounds, region_bounds(geo.bounds, region)
+        ):
+            raise InvalidScene(
+                "no_overlap",
+                f"Selected radar source does not overlap {REGION_LABELS[region]}.",
+                "region",
+            )
+        fingerprint = input_digest(version, header, uid)
+        destination = home / uid
+        try:
+            with connect(db, write=True) as conn:
+                conn.execute(
+                    "INSERT INTO jobs(id,study_id,kind,input_digest) VALUES(?,?,?,?)",
+                    (uid, study.id, "radar", fingerprint),
+                )
+                conn.execute(
+                    "INSERT INTO scenes(id,study_id,study_digest,header) VALUES(?,?,?,?)",
+                    (uid, study.id, version, header.model_dump_json()),
+                )
+                job = Job(**conn.execute("SELECT * FROM jobs WHERE id=?", (uid,)).fetchone())
+                staged.rename(destination)
+        except Exception:
+            if destination.exists() and not staged.exists():
+                destination.rename(staged)
+            raise
+        return job
+
+
+def published(db: Path, scene_id: str) -> tuple[Report, Path]:
+    with connect(db) as conn:
+        row = conn.execute(
+            """SELECT o.result,j.attempt,s.study_digest,t.digest FROM scenes s
+            JOIN india_studies t ON t.id=s.study_id JOIN jobs j ON j.id=s.id JOIN outputs o ON j.output_id=o.id
+            WHERE s.id=? AND j.state='succeeded'""",
+            (scene_id,),
+        ).fetchone()
+    if not row:
+        raise InvalidScene("unavailable", "No completed result for this scene.", "scene_id", 404)
+    if row["digest"] != row["study_digest"]:
+        raise InvalidScene("version_mismatch", "Study version changed.", "scene_id", 409)
+    return Report.model_validate_json(row["result"]), db.parent / "scenes" / scene_id / str(
+        row["attempt"]
+    )
+
+
+def router(db: Path) -> APIRouter:
+    api = APIRouter(
+        prefix="/api/v1", responses={n: {"model": Problem} for n in (404, 409, 413, 422)}
+    )
+
+    @api.get("/studies/{study_id}/scenes")
+    def inventory(study_id: str) -> Inventory:
+        study, _ = study_for(db, study_id)
+        assert study.geography
+        with connect(db) as conn:
+            rows = conn.execute(
+                """SELECT s.header,j.* FROM scenes s JOIN jobs j ON j.id=s.id
+                WHERE s.study_id=? ORDER BY s.rowid DESC""",
+                (study_id,),
+            )
+            scenes = [
+                Scene(job=Job(**r), header=Header.model_validate_json(r["header"])) for r in rows
+            ]
+        dates = {
+            t: date.fromisoformat(RTC[t]["source_date"] if t in RTC else PLAN["s1_date"])
+            for t in TILES
+            if CUSTOM or (RAW / ("phase51" if t in RTC else "") / sample_name(t)).is_file()
+        }
+        return Inventory(
+            detectors=catalog(),
+            regions=region_catalog(study.geography.bounds),
+            samples=list(dates),
+            sample_dates=dates,
+            acquired=date.fromisoformat(
+                CUSTOM["date"] if CUSTOM else "2020-05-25" if BENGAL else PLAN["s1_date"]
+            ),
+            limits=limits(),
+            scenes=scenes,
+        )
+
+    @api.post("/studies/{study_id}/scenes", status_code=202)
+    def upload(
+        study_id: str,
+        acquired: Annotated[date, Form()],
+        radar: Annotated[UploadFile | None, File()] = None,
+        sample: Annotated[str | None, Form()] = None,
+        graph_sha256: Annotated[str | None, Form()] = None,
+        predictor: Annotated[str, Form()] = "baseline",
+        region: Annotated[Region, Form()] = "full",
+    ) -> Job:
+        study, version = study_for(db, study_id)
+        if not study.geography or graph_sha256 not in (None, study.geography.graph_sha256):
+            raise InvalidScene(
+                "version_mismatch", "Reload the study before uploading.", "graph_sha256", 409
+            )
+        if bool(radar) == bool(sample):
+            raise InvalidScene("source_required", "Choose one GeoTIFF or local tile.")
+        if CUSTOM and radar:
+            raise InvalidScene("source_required", "Use the uploaded scene or create another study.")
+        if radar:
+            return store(db, study, version, radar.file, acquired, predictor, region)
+        if not sample or sample not in TILES:
+            raise InvalidScene("unknown_tile", "Choose a listed radar tile.", "sample")
+        with approved(sample_name(sample)).open("rb") as file:
+            return store(db, study, version, file, acquired, predictor, region)
+
+    @api.get("/runs/{scene_id}")
+    @api.get("/scenes/{scene_id}")
+    def report(scene_id: str) -> Report:
+        return published(db, scene_id)[0]
+
+    @api.get("/runs/{scene_id}/layers/{name}", response_class=Response)
+    @api.get("/scenes/{scene_id}/artifacts/{name}", response_class=Response)
+    def artifact(scene_id: str, name: str) -> Response:
+        result, folder = published(db, scene_id)
+        if name == "manifest.json":
+            return Response(
+                result.model_dump_json(indent=2),
+                media_type="application/json",
+                headers={"Content-Disposition": f'attachment; filename="{scene_id}-manifest.json"'},
+            )
+        item = next((v for v in result.artifacts if v.name == name), None)
+        if not item:
+            return error(404, "unknown_layer", "No such scene artifact.", "name")
+        path = folder / name
+        if not path.is_file() or checksum(path) != item.sha256:
+            return error(
+                409, "version_mismatch", "The published artifact is missing or changed.", "name"
+            )
+        if name == "preview.png":
+            return FileResponse(path, media_type="image/png")
+        return FileResponse(path, media_type="image/tiff", filename=f"{scene_id}-{name}")
+
+    return api

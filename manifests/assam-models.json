@@ -1,0 +1,531 @@
+{
+  "config": {
+    "version": "assam-unet-v1",
+    "preprocessing": "10m-db-zscore-v1",
+    "architectures": {
+      "assam-unet-8-v1": 8,
+      "assam-unet-4-v1": 4
+    },
+    "seed": 7142,
+    "threads": 2,
+    "patch": 128,
+    "stride": 96,
+    "batch": 3,
+    "steps_per_epoch": 20,
+    "max_epochs": 12,
+    "patience": 3,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "overfit_steps": 45,
+    "train": [
+      "India_773682"
+    ],
+    "weak_train": [
+      "India_5575237",
+      "India_627783",
+      "India_3227107"
+    ],
+    "validation": [
+      "India_1018317"
+    ],
+    "development": [
+      "India_285297"
+    ],
+    "classes": {
+      "ignore": -1,
+      "non_water": 0,
+      "water": 1
+    },
+    "selection": "Maximum mean validation water IoU across sigma0 and gamma0, earliest epoch on ties. Thresholds 0.05 through 0.95 by 0.05, closest to 0.5 on ties."
+  },
+  "torch": "2.8.0+cpu",
+  "stats": {
+    "sigma0": {
+      "mean": [
+        -9.388191792241775,
+        -17.21724282736238
+      ],
+      "std": [
+        3.1885795676071615,
+        4.425333775796318
+      ],
+      "cells": 847253
+    },
+    "gamma0": {
+      "mean": [
+        -7.834481074747901,
+        -14.771029245333084
+      ],
+      "std": [
+        2.643132629229792,
+        2.7265685546309495
+      ],
+      "cells": 225029
+    }
+  },
+  "inputs": {
+    "India_773682_S1Hand.tif": "53e1bfc6af232f5a1cdb3893b0b6b06c4e70ca9b6e141740e1d27a6dd5efded0",
+    "India_773682_LabelHand.tif": "7bda6cb39559654842eb35a4c4a2642ffb5e74b8ca00d60c3b52ce254286ee57",
+    "Train_20160812_RTC.tif": "513e1e99df7cefaef9f941b65f4d81d9730e72a26ccae9e56881581416aa3d2b",
+    "India_5575237_S1Weak.tif": "803ffd7b07fbc1038033cf0b2e6c675446950035e31d885795b9f66da551ffc6",
+    "India_5575237_S2IndexLabelWeak.tif": "65824a04bdaf27a7500350d2d25bf04d389b4749971f64bd455f039a9b8eb840",
+    "India_627783_S1Weak.tif": "0bbe835c7d2dfe2fbbf247b4998814687718d92b80b5d5d74cc03e9fbeb616d0",
+    "India_627783_S2IndexLabelWeak.tif": "4c26cf36313c59e766f0c358e16d453139c26fe2631c0ba6edb74008bd78d280",
+    "India_3227107_S1Weak.tif": "95268cf59c754aa3ad7b63e08a18210dae92ec6ba92f7eae3121df6ecd268081",
+    "India_3227107_S2IndexLabelWeak.tif": "a7467d5d1559901790d393ff4260d2245bff1f87bd064a34220558deb1d4642a",
+    "India_1018317_S1Hand.tif": "1a84fbcb7a0db45a5187ebd4acc052c9bf93ddad4a443425f173c01e00871300",
+    "India_1018317_LabelHand.tif": "f6e9adf73f782c7778c7ea911d6c8bc86300d9d9cafc139c5215cc3dfeb84a23",
+    "Validation_20160812_RTC.tif": "24a4f5713860039fcab8654b979e95e107eed7a287ea14ea3f640104cc4f29f1"
+  },
+  "models": {
+    "assam-unet-8-v1": {
+      "id": "assam-unet-8-v1",
+      "width": 8,
+      "parameters": 29849,
+      "overfit_loss": [
+        1.1632107496261597,
+        0.284389853477478
+      ],
+      "best_epoch": 4,
+      "profiles": {
+        "sigma0": {
+          "threshold": 0.95,
+          "iou": 0.9135261857324894,
+          "labelled": 175420,
+          "water": 134143,
+          "tp": 129760,
+          "fp": 7900
+        },
+        "gamma0": {
+          "threshold": 0.95,
+          "iou": 0.8864139253577223,
+          "labelled": 175420,
+          "water": 134143,
+          "tp": 132198,
+          "fp": 14995
+        }
+      },
+      "sha256": "cc24eed8af4db134f23403ba7f863ff6a266e97d1f7e969dabeda1c20ae5b656",
+      "bytes": 141065,
+      "epochs": [
+        {
+          "epoch": 1,
+          "loss": 1.3498054802417756,
+          "mean_iou": 0.8943450847415155,
+          "profiles": {
+            "sigma0": {
+              "threshold": 0.95,
+              "iou": 0.9075793836299826,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 130077,
+              "fp": 9180
+            },
+            "gamma0": {
+              "threshold": 0.95,
+              "iou": 0.8811107858530484,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 132438,
+              "fp": 16165
+            }
+          }
+        },
+        {
+          "epoch": 2,
+          "loss": 1.165460467338562,
+          "mean_iou": 0.8862202878462561,
+          "profiles": {
+            "sigma0": {
+              "threshold": 0.95,
+              "iou": 0.8973341828869751,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 130974,
+              "fp": 11816
+            },
+            "gamma0": {
+              "threshold": 0.95,
+              "iou": 0.875106392805537,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 132632,
+              "fp": 17418
+            }
+          }
+        },
+        {
+          "epoch": 3,
+          "loss": 1.0956683099269866,
+          "mean_iou": 0.8992452697307305,
+          "profiles": {
+            "sigma0": {
+              "threshold": 0.95,
+              "iou": 0.9130085822708167,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 129681,
+              "fp": 7894
+            },
+            "gamma0": {
+              "threshold": 0.95,
+              "iou": 0.8854819571906444,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 132090,
+              "fp": 15030
+            }
+          }
+        },
+        {
+          "epoch": 4,
+          "loss": 1.0445756644010544,
+          "mean_iou": 0.8999700555451059,
+          "profiles": {
+            "sigma0": {
+              "threshold": 0.95,
+              "iou": 0.9135261857324894,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 129760,
+              "fp": 7900
+            },
+            "gamma0": {
+              "threshold": 0.95,
+              "iou": 0.8864139253577223,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 132198,
+              "fp": 14995
+            }
+          }
+        },
+        {
+          "epoch": 5,
+          "loss": 0.9490136325359344,
+          "mean_iou": 0.8762663191417819,
+          "profiles": {
+            "sigma0": {
+              "threshold": 0.95,
+              "iou": 0.8857386929265209,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 131681,
+              "fp": 14525
+            },
+            "gamma0": {
+              "threshold": 0.95,
+              "iou": 0.8667939453570428,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 133026,
+              "fp": 19326
+            }
+          }
+        },
+        {
+          "epoch": 6,
+          "loss": 0.9115655988454818,
+          "mean_iou": 0.8783860257660485,
+          "profiles": {
+            "sigma0": {
+              "threshold": 0.95,
+              "iou": 0.8878395685877991,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 131711,
+              "fp": 14207
+            },
+            "gamma0": {
+              "threshold": 0.95,
+              "iou": 0.8689324829442978,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 132971,
+              "fp": 18885
+            }
+          }
+        },
+        {
+          "epoch": 7,
+          "loss": 0.9374490231275558,
+          "mean_iou": 0.8727582208975775,
+          "profiles": {
+            "sigma0": {
+              "threshold": 0.95,
+              "iou": 0.8816656100897534,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 132122,
+              "fp": 15712
+            },
+            "gamma0": {
+              "threshold": 0.95,
+              "iou": 0.8638508317054017,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 133103,
+              "fp": 19938
+            }
+          }
+        }
+      ],
+      "calibration": {
+        "sigma0": {
+          "threshold": 0.45,
+          "macro_iou": 0.4006385399718103,
+          "tile_iou": {
+            "India_8495295": 0.08538340748495159,
+            "India_8739506": 0.03390010626992561,
+            "India_1677419": 0.6411497818429559,
+            "India_1018317": 0.8421208642894082
+          },
+          "support": {
+            "India_8495295": {
+              "water": 3883,
+              "labelled": 218826
+            },
+            "India_8739506": {
+              "water": 1777,
+              "labelled": 136027
+            },
+            "India_1677419": {
+              "water": 102034,
+              "labelled": 234097
+            },
+            "India_1018317": {
+              "water": 134143,
+              "labelled": 175420
+            }
+          }
+        },
+        "gamma0": {
+          "threshold": 0.55,
+          "macro_iou": 0.40630907982112185,
+          "tile_iou": {
+            "India_8495295": 0.09931745368435715,
+            "India_8739506": 0.03737425404944587,
+            "India_1677419": 0.6439652840950999,
+            "India_1018317": 0.8445793274555846
+          },
+          "support": {
+            "India_8495295": {
+              "water": 3883,
+              "labelled": 218826
+            },
+            "India_8739506": {
+              "water": 1777,
+              "labelled": 136027
+            },
+            "India_1677419": {
+              "water": 102034,
+              "labelled": 234097
+            },
+            "India_1018317": {
+              "water": 134143,
+              "labelled": 175420
+            }
+          }
+        }
+      }
+    },
+    "assam-unet-4-v1": {
+      "id": "assam-unet-4-v1",
+      "width": 4,
+      "parameters": 7581,
+      "overfit_loss": [
+        1.160104751586914,
+        0.5774761438369751
+      ],
+      "best_epoch": 1,
+      "profiles": {
+        "sigma0": {
+          "threshold": 0.95,
+          "iou": 0.9051319017979678,
+          "labelled": 175420,
+          "water": 134143,
+          "tp": 130587,
+          "fp": 10131
+        },
+        "gamma0": {
+          "threshold": 0.95,
+          "iou": 0.8839261354183996,
+          "labelled": 175420,
+          "water": 134143,
+          "tp": 132832,
+          "fp": 16132
+        }
+      },
+      "sha256": "2b8650ca14629878f12da44252dcbbb805ecfbf6bdc61869d7b02376c62741ce",
+      "bytes": 51081,
+      "epochs": [
+        {
+          "epoch": 1,
+          "loss": 1.4391534447669982,
+          "mean_iou": 0.8945290186081837,
+          "profiles": {
+            "sigma0": {
+              "threshold": 0.95,
+              "iou": 0.9051319017979678,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 130587,
+              "fp": 10131
+            },
+            "gamma0": {
+              "threshold": 0.95,
+              "iou": 0.8839261354183996,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 132832,
+              "fp": 16132
+            }
+          }
+        },
+        {
+          "epoch": 2,
+          "loss": 1.3207426607608794,
+          "mean_iou": 0.8621352914744342,
+          "profiles": {
+            "sigma0": {
+              "threshold": 0.6,
+              "iou": 0.8551177222606936,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 128425,
+              "fp": 16041
+            },
+            "gamma0": {
+              "threshold": 0.7,
+              "iou": 0.8691528606881749,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 129582,
+              "fp": 14947
+            }
+          }
+        },
+        {
+          "epoch": 3,
+          "loss": 1.3013789415359498,
+          "mean_iou": 0.8732804406107879,
+          "profiles": {
+            "sigma0": {
+              "threshold": 0.95,
+              "iou": 0.8807745745050365,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 131859,
+              "fp": 15565
+            },
+            "gamma0": {
+              "threshold": 0.95,
+              "iou": 0.8657863067165392,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 133093,
+              "fp": 19582
+            }
+          }
+        },
+        {
+          "epoch": 4,
+          "loss": 1.2848505139350892,
+          "mean_iou": 0.8799170361568955,
+          "profiles": {
+            "sigma0": {
+              "threshold": 0.95,
+              "iou": 0.888437873579133,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 131543,
+              "fp": 13918
+            },
+            "gamma0": {
+              "threshold": 0.95,
+              "iou": 0.871396198734658,
+              "labelled": 175420,
+              "water": 134143,
+              "tp": 133050,
+              "fp": 18543
+            }
+          }
+        }
+      ],
+      "calibration": {
+        "sigma0": {
+          "threshold": 0.5,
+          "macro_iou": 0.4045648515058806,
+          "tile_iou": {
+            "India_8495295": 0.11309396974216919,
+            "India_8739506": 0.03590658842035211,
+            "India_1677419": 0.6222492268623464,
+            "India_1018317": 0.8470096209986546
+          },
+          "support": {
+            "India_8495295": {
+              "water": 3883,
+              "labelled": 218826
+            },
+            "India_8739506": {
+              "water": 1777,
+              "labelled": 136027
+            },
+            "India_1677419": {
+              "water": 102034,
+              "labelled": 234097
+            },
+            "India_1018317": {
+              "water": 134143,
+              "labelled": 175420
+            }
+          }
+        },
+        "gamma0": {
+          "threshold": 0.65,
+          "macro_iou": 0.4041055980078144,
+          "tile_iou": {
+            "India_8495295": 0.11233159364000485,
+            "India_8739506": 0.03453893776474422,
+            "India_1677419": 0.6273682722216986,
+            "India_1018317": 0.8421835884048101
+          },
+          "support": {
+            "India_8495295": {
+              "water": 3883,
+              "labelled": 218826
+            },
+            "India_8739506": {
+              "water": 1777,
+              "labelled": 136027
+            },
+            "India_1677419": {
+              "water": 102034,
+              "labelled": 234097
+            },
+            "India_1018317": {
+              "water": 134143,
+              "labelled": 175420
+            }
+          }
+        }
+      }
+    }
+  },
+  "operating_policy": "assam-macro-v2",
+  "decision_rule": "Maximum unweighted average of one hand and three weak validation tile IoUs per radiometry. Thresholds 0.05 through 0.95 by 0.05, closest to 0.5 on ties.",
+  "calibration_inputs": {
+    "India_8495295_S1Weak.tif": "b760085732a330f0a7420900d4dff878ecfa03588757d262263b26fc6eaf59f0",
+    "India_8495295_S2IndexLabelWeak.tif": "5eb4be6186a58ee30dd8c7d91e80d896deab0b8089a81eb00d5d9b20eaea54a8",
+    "India_8495295_20160812_RTC.tif": "cb6895988a513dae24022a5b11720921784af9228bc22bfb4a1e78d5d3c75724",
+    "India_8739506_S1Weak.tif": "8fb786fff434c0d0cc989fa809fc92096a2579f608128fb63ecf3d335169ad54",
+    "India_8739506_S2IndexLabelWeak.tif": "3e38fa8c62ca0b389fa889aecfda57845964a231728e347e1938a58bf5b955e2",
+    "India_8739506_20160812_RTC.tif": "afcdaf4f51994be8fba24981bfb112af9f82b062734f83bc30c5669ef21e4813",
+    "India_1677419_S1Weak.tif": "0a0f7f933a14113bad03d1bd82b82d2eb27e87a12e26bd289ab018c4fbd7383a",
+    "India_1677419_S2IndexLabelWeak.tif": "f2e939bf863156f84738da8cad76b311176af3b97201d82031b9ed6f4e7bae22",
+    "India_1677419_20160812_RTC.tif": "ce00283b4bb337413ac756a1f6b5f9df574ebf084d28e9b2db9788c0befed940",
+    "India_1018317_S1Hand.tif": "1a84fbcb7a0db45a5187ebd4acc052c9bf93ddad4a443425f173c01e00871300",
+    "India_1018317_LabelHand.tif": "f6e9adf73f782c7778c7ea911d6c8bc86300d9d9cafc139c5215cc3dfeb84a23",
+    "Validation_20160812_RTC.tif": "24a4f5713860039fcab8654b979e95e107eed7a287ea14ea3f640104cc4f29f1"
+  }
+}

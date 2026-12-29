@@ -1,0 +1,266 @@
+.atlas.layersOnly :is(.routeSidebar, .routeDetails, .routePending) {
+  display: none;
+}
+.editTools,
+.rankPages,
+.impactModes,
+.impactHead,
+.rankIntro,
+.benefit,
+.nameEdit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.editTools {
+  justify-content: space-between;
+}
+.editTools button,
+.impactModes button,
+.impacts button,
+.nameEdit button {
+  font-size: 12px;
+  gap: 5px;
+  font-weight: 590;
+  color: #195cc7;
+}
+.editTools button {
+  padding: 6px;
+}
+.editTools button > svg:not([size]),
+.impacts button > svg:not([size]) {
+  width: 15px;
+  height: 15px;
+}
+.editTools button:disabled,
+.impacts button:disabled {
+  opacity: 0.45;
+  color: #576578;
+  cursor: default;
+}
+.editHint,
+.saveError {
+  font-size: 11px;
+  line-height: 1.45;
+  margin: 5px 0 8px;
+  color: var(--muted);
+}
+.saveError,
+.roadEdit [role='alert'] {
+  color: #9b3926;
+}
+.nameEdit input,
+.rankIntro input {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cedae9;
+  border-radius: 7px;
+  font: inherit;
+  color: #2a405d;
+  background: #fafcff;
+}
+.nameEdit input {
+  flex: 1;
+}
+.nameEdit {
+  margin: 10px 0;
+}
+.roadEdit {
+  background: #f5f8fd;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.roadEdit span {
+  font-weight: 600;
+}
+.roadEdit button:is(.closeUnit, .reopenUnit) {
+  margin: 8px 0 0;
+  padding: 9px;
+  width: 100%;
+}
+.roadEdit small {
+  margin: 9px 0 0;
+}
+button.closeUnit {
+  color: #ad302e;
+  background: #fff1ef;
+}
+button.closeUnit:hover {
+  color: #902020;
+  background: #ffe2df;
+}
+button.reopenUnit {
+  color: #006653;
+  background: #def5eb;
+}
+button.reopenUnit:hover {
+  color: #005f51;
+  background: #c5efdf;
+}
+.impacts {
+  padding: 17px 22px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.impactHead,
+.rankIntro {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.impactModes {
+  padding: 3px;
+  border-radius: 9px;
+  background: #f0f4fa;
+}
+.impactModes button {
+  padding: 7px 12px;
+  color: #53647b;
+}
+.impactModes button[aria-pressed='true'] {
+  background: white;
+  color: #174ea8;
+  box-shadow: 0 1px 4px #152c561c;
+}
+.impactHead h2 {
+  font-size: 15px;
+}
+.rankIntro {
+  padding: 12px 0;
+}
+.impacts .rankIntro p {
+  margin: 0;
+}
+.scoreHeading,
+.scoreRow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr) 80px;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 12px;
+}
+.scoreHeading {
+  font-size: 12px;
+  color: var(--muted);
+  background: #f5f8fc;
+  font-weight: 550;
+}
+.scoreHeading span:last-child {
+  text-align: center;
+}
+.locateRoad {
+  min-width: 0;
+  text-align: left;
+  justify-content: start;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+.locateRoad small {
+  display: block;
+  color: #586a82;
+  font-weight: 430;
+  font-size: 11px;
+  margin-top: 2px;
+}
+.benefit {
+  gap: 10px;
+  font-size: 12px;
+  color: #3b516f;
+}
+.benefit b {
+  padding: 4px 8px;
+  color: #57687e;
+  background: #eef2f8;
+  border-radius: 6px;
+}
+.benefit b.positive {
+  background: #e7f0ff;
+  color: #1a58c6;
+}
+.rankPages {
+  justify-content: end;
+  font-size: 12px;
+  margin-top: 5px;
+}
+.mobileBenefit {
+  display: none;
+}
+@media (max-width: 680px) {
+  .mobileBenefit {
+    display: inline;
+    font-weight: 600;
+  }
+  .impacts {
+    padding: 15px 14px;
+  }
+  .scoreHeading {
+    display: none;
+  }
+  .scoreRow {
+    grid-template-columns: minmax(0, 1fr) 66px;
+    gap: 4px;
+    padding: 10px 0;
+  }
+  .benefit {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .scoreRow button:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .impactModes {
+    width: 100%;
+  }
+  .impactModes button {
+    flex: 1;
+    padding: 8px 2px;
+  }
+}
+
+.connectionSummary {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 1px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.connectionSummary > div {
+  padding: 12px 15px;
+  display: grid;
+  gap: 4px;
+  background: #f8fafd;
+  align-content: start;
+}
+.connectionSummary > div:first-child {
+  background: #eff5ff;
+}
+.connectionSummary span, .connectionSummary small {
+  color: #4c6280;
+  font-size: 12px;
+}
+.connectionSummary strong {
+  color: #162f51;
+  font-weight: 650;
+  font-size: 14px;
+}
+.benefit .tripChange {
+  display: block;
+  color: #174ea8;
+  margin-top: 4px;
+}
+@media (max-width: 760px) {
+  .connectionSummary {
+    grid-template-columns: 1fr;
+  }
+}

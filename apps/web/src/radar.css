@@ -1,0 +1,548 @@
+body:has(.radarPage) {
+  background: #f2f6fb;
+}
+body:has(.radarPage) main.wrap {
+  padding-top: 0;
+  padding-bottom: 36px;
+  width: min(1540px, 96%);
+}
+.radarBanner {
+  position: relative;
+  margin: 0 calc(50% - 50vw) 14px;
+  padding: 20px max(2%, calc((100vw - 1540px) / 2)) 16px;
+  background-color: #f2f6fb;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(242, 246, 251, 0.99) 0%,
+      rgba(242, 246, 251, 0.96) 44%,
+      rgba(242, 246, 251, 0.55) 64%,
+      rgba(242, 246, 251, 0.08) 100%
+    ),
+    url('/landing-hero.webp');
+  background-size: auto, 1100px auto;
+  background-position: left top, right 28%;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid #dce6f2;
+}
+.radarBanner .eyebrow {
+  color: #135cce;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  margin-bottom: 4px;
+}
+.radarBanner h1 {
+  color: #062149;
+  font-size: clamp(24px, 2.3vw, 33px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.radarBanner p {
+  margin: 5px 0 0;
+  color: #3c536e;
+  font-size: 13.5px;
+  font-weight: 480;
+}
+.radarNotice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  margin-bottom: 12px;
+  background: #fff9e6;
+  border: 1px solid #edd99f;
+  border-radius: 10px;
+  color: #6b4c10;
+  font-size: 12.5px;
+  font-weight: 540;
+}
+.radarNotice svg {
+  color: #a16f0c;
+  flex-shrink: 0;
+}
+.radarTopMetrics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.radarMetaRow,
+.radarMeasureRow {
+  display: grid;
+  gap: 10px;
+}
+.radarMetaRow {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(185px, 1.1fr);
+}
+.radarMeasureRow {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.radarMetaCard,
+.radarMeasureCard {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 13px;
+  background: #ffffff;
+  border: 1px solid #d9e3f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(10, 40, 90, 0.035);
+  min-width: 0;
+}
+.radarMetaCard > div,
+.radarMeasureCard > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.radarMetaCard > div span,
+.radarMeasureCard > div span {
+  font-size: 11.5px;
+  color: #53667f;
+  font-weight: 560;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.radarMetaCard b,
+.radarMeasureCard b {
+  font-size: 14.5px;
+  font-weight: 760;
+  color: #072247;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.radarMeasureCard b {
+  font-size: 16.5px;
+}
+.radarMetaIcon,
+.radarMeasureIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #eef4ff;
+  color: #1455cf;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.radarMeasureWarn .radarMeasureIcon {
+  background: #fff1eb;
+  color: #c84a18;
+}
+.radarMeasureWarn b {
+  color: #c84a18;
+}
+.radarMeasurePending {
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid #d9e3f0;
+  border-radius: 12px;
+  color: #53667f;
+  font-size: 13px;
+}
+.radarOpenImpactBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid #167c6a;
+  color: #0e6656;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(10, 40, 90, 0.04);
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+.radarOpenImpactBtn:hover {
+  background: #eaf7f4;
+  border-color: #0e6656;
+}
+.radarPanel {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  gap: 16px;
+  align-items: stretch;
+}
+.sceneForm {
+  padding: 16px 18px 18px;
+  background: #ffffff;
+  border: 1px solid #d6e1ee;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(10, 40, 90, 0.05);
+  min-width: 0;
+}
+.sceneForm label {
+  display: block;
+  font-weight: 620;
+  font-size: 12px;
+  margin: 12px 0 8px;
+  color: #364d6b;
+}
+.sceneForm input,
+.sceneForm select {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #cfdbe9;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #162e4d;
+  background: white;
+  font-family: inherit;
+  margin-top: 5px;
+}
+.sceneForm input[readonly] {
+  background: #f5f8fc;
+}
+.sceneForm input[type='file'] {
+  overflow: hidden;
+  font-size: 12px;
+}
+.sceneForm p,
+.sceneForm details,
+.radarPreview p,
+.reportBody p,
+.validation ul {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.sceneForm summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 550;
+}
+.sceneForm .primary {
+  width: 100%;
+  margin-top: 15px;
+}
+.sceneHistory {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  margin-top: 19px;
+}
+.sceneHistory select {
+  margin-top: 12px;
+}
+.radarPanel [role='alert'] {
+  color: #9d3527;
+}
+.radarPreview {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #d6e1ee;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(10, 40, 90, 0.05);
+  overflow: hidden;
+}
+.radarPreview > .row {
+  padding: 12px 18px;
+  gap: 10px;
+  min-height: 54px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #e3ebf4;
+}
+.radarPreview > .row h2 {
+  color: #072247;
+  font-weight: 740;
+}
+.radarPreview > .row h2 svg {
+  color: #1455cf;
+}
+.radarPreview label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.radarPreview input {
+  width: 95px;
+  accent-color: var(--blue);
+}
+.radarMap {
+  min-height: 460px;
+  flex: 1;
+  background: #edf2f6;
+  isolation: isolate;
+}
+.radarMap .leaflet-control-attribution a {
+  display: inline;
+}
+.radarMap .waterPreview {
+  image-rendering: pixelated;
+}
+.radarLegend,
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  color: #425774;
+  font-size: 12px;
+}
+.radarPreview p,
+.radarLegend {
+  padding: 12px 18px;
+  margin: 0;
+  border-top: 1px solid #e3ebf4;
+}
+.radarLegend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.radarLegend i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #24344520;
+  border-radius: 3px;
+}
+.validation {
+  margin-top: 20px;
+}
+.compareModels tr[aria-current='true'] {
+  background: #edf4ff;
+}
+.compareModels button {
+  padding: 0;
+  color: var(--blue);
+  font-weight: 600;
+}
+.compareModels .reportBody {
+  min-width: 0;
+}
+.validation a {
+  font-size: 13px;
+  color: var(--blue);
+}
+.reportBody {
+  padding: 20px 23px;
+}
+.radarStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+.radarStats b {
+  display: block;
+  font-size: 20px;
+  color: #172b46;
+  margin-top: 6px;
+  font-weight: 620;
+}
+.validation ul {
+  background: #fff8e8;
+  color: #875115;
+  padding: 12px 28px;
+  border-radius: 9px;
+}
+.validation h3 {
+  margin: 20px 0 12px;
+}
+.downloads {
+  gap: 7px;
+}
+.downloads a {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.downloads a:hover {
+  background: #f2f7ff;
+}
+@media (max-width: 1180px) {
+  .radarMetaRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .radarMeasureRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .radarPanel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .radarBanner {
+    background-image: linear-gradient(180deg, rgba(242, 246, 251, 0.96), rgba(242, 246, 251, 0.96));
+  }
+  .radarMetaRow,
+  .radarMeasureRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .radarMap {
+    min-height: 345px;
+  }
+  .validation .sectionHead {
+    padding-inline: 12px;
+  }
+  .validation h2 {
+    font-size: 14px;
+  }
+  .radarPreview > .row {
+    padding: 12px;
+  }
+  .reportBody {
+    padding: 15px;
+  }
+}
+@media (max-width: 520px) {
+  .radarMetaRow,
+  .radarMeasureRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sceneImpact {
+  color: var(--blue);
+  margin: 10px 0;
+  font-size: 13px;
+}
+.previewTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.previewTools button {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 560;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.previewTools button:hover {
+  background: #f2f7ff;
+}
+.quadrantTag span {
+  display: inline-block;
+  margin: 6px 0 0 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #cbd7e6;
+  color: #1c3556;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+.nextRunHint {
+  background: #edf4ff;
+  color: #1c3c72 !important;
+  border-top: 1px solid var(--line);
+}
+.impactJump {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--blue);
+  white-space: nowrap;
+}
+.radarMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 12px 0 14px;
+  padding: 10px 14px;
+  background: #f5f8fc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12px;
+  color: #53647c;
+}
+.radarMeta b {
+  color: #162f51;
+  font-weight: 620;
+  margin-left: 4px;
+}
+.radarMeasurements .impactStats {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  color: var(--muted);
+  font-size: 12px;
+  margin: 14px 0 8px;
+}
+.radarMeasurements .impactStats div {
+  padding: 17px 14px;
+  border-left: 1px solid var(--line);
+}
+.radarMeasurements .impactStats div:first-child {
+  border-left: none;
+}
+.radarMeasurements .impactStats b {
+  display: block;
+  font-size: 20px;
+  margin-top: 6px;
+  color: #162f51;
+  font-weight: 650;
+}
+.radarMeasurements .impactStats div:first-child b {
+  color: #007678;
+}
+.radarMeasurements .impactStats div:nth-child(3) b {
+  color: #b94016;
+}
+.radarMeasurements .facilityLine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #e7f1fd;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-top: 16px;
+}
+.radarMeasurements .facilityLine svg {
+  color: #275fbb;
+  flex-shrink: 0;
+}
+.radarMeasurements .facilityLine p {
+  margin-top: 4px;
+}
+.radarMeasurements .placesLine {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #425774;
+}
+.radarMeasurements .placesLine b {
+  color: #162f51;
+}
+@media (max-width: 985px) {
+  .radarMeasurements .impactStats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .radarMeasurements .impactStats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
