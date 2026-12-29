@@ -9,12 +9,8 @@
     },
     "backend": {
       "root": "backend",
-      "entrypoint": "app:app",
-      "functions": {
-        "app.py": {
-          "maxDuration": 300
-        }
-      }
+      "runtime": "container",
+      "entrypoint": "Dockerfile.vercel"
     }
   },
   "rewrites": [
