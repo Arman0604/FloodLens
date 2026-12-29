@@ -252,3 +252,11 @@ def test_nagaon_routes_and_versioned_cache(study_folder):
         assert client.get("/api/v1/scenarios/fixture/access").json()["strict"]
         (tmp_path / "prepared" / study.id / "roads.graphml").write_bytes(b"changed")
         assert route().status_code == 409
+
+def test_history_skips_stale_fixture(study_folder, monkeypatch):
+    import floodlens.graph.scenarios as scenarios
+    
+    db = study_folder / "routes.sqlite"; migrate(db); prepare(db); snapshot = load(db, None); original = scenarios.resolve
+    
+    monkeypatch.setattr("floodlens.graph.adapter.GRAPH", "stale")
+    ids = {item.id for item in scenarios.history(db, snapshot)}; assert "fixture" not in ids; assert "open" in ids

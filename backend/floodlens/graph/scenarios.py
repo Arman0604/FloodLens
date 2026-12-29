@@ -134,7 +134,17 @@ def summarize(p: Preset, fingerprint: str, net: Network) -> Summary:
 
 def history(db: Path, snapshot: Snapshot) -> list[Summary]:
     net = snapshot.network
-    items = [summarize(p, resolve(snapshot, p, POLICY).fingerprint, net) for p in PRESETS.values()]
+    items = []
+    for p in PRESETS.values():
+        try:
+            fingerprint = resolve(snapshot, p, POLICY).fingerprint
+            
+        except ValueError as exc:
+            if p.id == "fixture" and str(exc) == "Unknown evidence version":
+                continue
+            raise
+        items.append(summarize(p, fingerprint, net))
+    
     with connect(db) as conn:
         records = conn.execute(
             "SELECT snapshot,digest FROM scenarios WHERE study_id=? ORDER BY rowid DESC", (STUDY,)
