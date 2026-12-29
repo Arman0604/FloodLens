@@ -130,7 +130,7 @@ function HeroLanding() {
 }
 
 function Landing({ bengal }: { bengal: boolean }) {
-  const port = Number(location.port) - Number(bengal)
+  const port = location.port ? Number(location.port) - Number(bengal) : 0
   return (
     <div className="studyPage">
       <header className="studyHeader">
@@ -159,7 +159,7 @@ function Landing({ bengal }: { bengal: boolean }) {
             <div className="studyPanelBody">
               {events.map((event, i) => {
                 const url = new URL('/', location.href)
-                url.port = String(port + i)
+                if (port > 0) url.port = String(port + i)
                 url.searchParams.set('event', event.id)
                 url.hash = 'overview'
                 return (
@@ -273,8 +273,10 @@ export default function App() {
   if (!custom && !page && study) return <HeroLanding />
   if (!custom && page === '#studies' && study) return <Landing bengal={bengal} />
   const home = new URL('/', location.href)
-  if (bengal) home.port = String(Number(location.port) - 1)
-  if (custom) home.port = String(Number(new URLSearchParams(location.search).get('home')) || 8000)
+  if (location.port) {
+    if (bengal) home.port = String(Number(location.port) - 1)
+    if (custom) home.port = String(Number(new URLSearchParams(location.search).get('home')) || 8000)
+  }
   const enabled = study?.id === 'nagaon-v1' || bengal || custom
   const radarPage = page === '#radar' && enabled
   const impactPage = page.split('?')[0] === '#impact' && enabled
