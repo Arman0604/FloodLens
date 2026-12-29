@@ -1,0 +1,146 @@
+[
+  {
+    "path": "data/raw/phase51/Prior_20160109_RTC.tif",
+    "sha256": "e82b90a8a759f7b038cc7e7fe2bf4ccd0ccb51d0a9352f77a2f89227ccce61e1",
+    "bytes": 8046066,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20160109T234644_20160109T234709_009424_00DA7C_rtc",
+    "source_date": "2016-01-09",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/1/9/IW/DV/S1A_IW_GRDH_1SDV_20160109T234644_20160109T234709_009424_00DA7C_2831/measurement/iw-vv.rtc.tiff",
+        "checksum": "b14c0ae45938203d586649fb54850e5c"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/1/9/IW/DV/S1A_IW_GRDH_1SDV_20160109T234644_20160109T234709_009424_00DA7C_2831/measurement/iw-vh.rtc.tiff",
+        "checksum": "7b5ca4b55bb83b9651810007bdac0285"
+      }
+    }
+  },
+  {
+    "path": "data/raw/phase51/Prior_20160202_RTC.tif",
+    "sha256": "686527a3b3b8fcf71b7d6bfb566b741ab21a84ad8a8a11c885d887591d8d876d",
+    "bytes": 8031110,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20160202T234643_20160202T234708_009774_00E4AD_rtc",
+    "source_date": "2016-02-02",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/2/2/IW/DV/S1A_IW_GRDH_1SDV_20160202T234643_20160202T234708_009774_00E4AD_3D4E/measurement/iw-vv.rtc.tiff",
+        "checksum": "c20d59ba48e0f95f6169d475d32deb36"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/2/2/IW/DV/S1A_IW_GRDH_1SDV_20160202T234643_20160202T234708_009774_00E4AD_3D4E/measurement/iw-vh.rtc.tiff",
+        "checksum": "ea6c9c48927a00031a1dbad52821bf35"
+      }
+    }
+  },
+  {
+    "path": "data/raw/phase51/Prior_20220101_RTC.tif",
+    "sha256": "d5bc207e7606aad4278ec8b5012a3633f8205a3b89cd58dc20bbcdedd4288792",
+    "bytes": 8033376,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20220101T234715_20220101T234740_041274_04E7D7_rtc",
+    "source_date": "2022-01-01",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2022/1/1/IW/DV/S1A_IW_GRDH_1SDV_20220101T234715_20220101T234740_041274_04E7D7_5046/measurement/iw-vv.rtc.tiff",
+        "checksum": "f5c293a76deffdb3ee381ed7952e8f11"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2022/1/1/IW/DV/S1A_IW_GRDH_1SDV_20220101T234715_20220101T234740_041274_04E7D7_5046/measurement/iw-vh.rtc.tiff",
+        "checksum": "48d09743c3569f110caac87ad800bf13"
+      }
+    }
+  },
+  {
+    "path": "data/raw/phase51/Prior_20220206_RTC.tif",
+    "sha256": "510517c331b8ca15e843dbcd4ed56ca15ad2f6fbfdf3219108353a8f36066d0a",
+    "bytes": 8042024,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20220206T234713_20220206T234738_041799_04F99B_rtc",
+    "source_date": "2022-02-06",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2022/2/6/IW/DV/S1A_IW_GRDH_1SDV_20220206T234713_20220206T234738_041799_04F99B_7855/measurement/iw-vv.rtc.tiff",
+        "checksum": "49a36059aa9fc478a519d09c02b3df36"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2022/2/6/IW/DV/S1A_IW_GRDH_1SDV_20220206T234713_20220206T234738_041799_04F99B_7855/measurement/iw-vh.rtc.tiff",
+        "checksum": "227a764b7ae679031ae564b88bdfb427"
+      }
+    }
+  },
+  {
+    "path": "data/raw/phase51/Nagaon_20160812_RTC.tif",
+    "sha256": "f5c4a7d63fe210594335ad8fc8b3a6b8f4badc1ba8f753510ced23001c32c52b",
+    "bytes": 8052962,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_rtc",
+    "source_date": "2016-08-12",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_8C18/measurement/iw-vv.rtc.tiff",
+        "checksum": "fe94be6459bfc8f8746431a6c5ca9369"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_8C18/measurement/iw-vh.rtc.tiff",
+        "checksum": "62190a008e68789efa18255932a2212d"
+      }
+    }
+  },
+  {
+    "path": "data/raw/phase51/Nagaon_20220618_RTC.tif",
+    "sha256": "b37d3952fea25655ab6efda250914eb95c86ff520b4201005c59e0824d1e0438",
+    "bytes": 8042250,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20220618T234718_20220618T234743_043724_05385D_rtc",
+    "source_date": "2022-06-18",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2022/6/18/IW/DV/S1A_IW_GRDH_1SDV_20220618T234718_20220618T234743_043724_05385D_5902/measurement/iw-vv.rtc.tiff",
+        "checksum": "fe84de550026491763ef03aa86c7138b"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2022/6/18/IW/DV/S1A_IW_GRDH_1SDV_20220618T234718_20220618T234743_043724_05385D_5902/measurement/iw-vh.rtc.tiff",
+        "checksum": "40efb96e17731598e98760f2bed16eae"
+      }
+    }
+  },
+  {
+    "path": "data/raw/phase51/Validation_20160812_RTC.tif",
+    "sha256": "24a4f5713860039fcab8654b979e95e107eed7a287ea14ea3f640104cc4f29f1",
+    "bytes": 1626292,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20160812T234622_20160812T234651_012574_013B43_rtc",
+    "source_date": "2016-08-12",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234622_20160812T234651_012574_013B43_CFE9/measurement/iw-vv.rtc.tiff",
+        "checksum": "1c9575c6774847e23e3203ec0267e51b"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234622_20160812T234651_012574_013B43_CFE9/measurement/iw-vh.rtc.tiff",
+        "checksum": "301f54faf5804efb1648578d46cdbcdd"
+      }
+    }
+  },
+  {
+    "path": "data/raw/phase51/Train_20160812_RTC.tif",
+    "sha256": "513e1e99df7cefaef9f941b65f4d81d9730e72a26ccae9e56881581416aa3d2b",
+    "bytes": 1675580,
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20160812T234622_20160812T234651_012574_013B43_rtc",
+    "source_date": "2016-08-12",
+    "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+    "bands": {
+      "vv": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234622_20160812T234651_012574_013B43_CFE9/measurement/iw-vv.rtc.tiff",
+        "checksum": "1c9575c6774847e23e3203ec0267e51b"
+      },
+      "vh": {
+        "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234622_20160812T234651_012574_013B43_CFE9/measurement/iw-vh.rtc.tiff",
+        "checksum": "301f54faf5804efb1648578d46cdbcdd"
+      }
+    }
+  }
+]

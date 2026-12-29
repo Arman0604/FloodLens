@@ -1,0 +1,158 @@
+{
+  "India_285297": {
+    "source_sha256": "d720e440668b59affe70047b8e3694d04917abe10309c0a342ecdb000f14319f",
+    "labelled_cells": 218587,
+    "water_cells": 32029,
+    "results": {
+      "local-vh-otsu": {
+        "threshold_db": -17.827510833740234,
+        "tp": 26342,
+        "fp": 53221,
+        "fn": 5687,
+        "water_iou": 0.30899706744868033,
+        "f1": 0.4721126962506273
+      },
+      "assam-atrous-v3": {
+        "model": "assam-atrous-v3",
+        "checkpoint": "cc2a8a63d58ef276933b31c55383d20adfd98ca3c0b8edc61156da27511c53b4",
+        "tp": 12847,
+        "fp": 15201,
+        "fn": 19182,
+        "water_iou": 0.2720093161126403,
+        "f1": 0.4276844715947867
+      },
+      "assam-nested-v3": {
+        "model": "assam-nested-v3",
+        "checkpoint": "5b67ade98f4a90613ca75e53c206f2a1e7eb55b139e8a42a073c51e6dfe901c7",
+        "tp": 13246,
+        "fp": 14996,
+        "fn": 18783,
+        "water_iou": 0.28167995746943114,
+        "f1": 0.4395480413465846
+      },
+      "assam-unet-4-v1": {
+        "model": "assam-unet-4-v1",
+        "checkpoint": "2b8650ca14629878f12da44252dcbbb805ecfbf6bdc61869d7b02376c62741ce",
+        "tp": 20203,
+        "fp": 28398,
+        "fn": 11826,
+        "water_iou": 0.33433729955152497,
+        "f1": 0.5011286121790897
+      },
+      "assam-unet-4-v2": {
+        "model": "assam-unet-4-v2",
+        "checkpoint": "f33d8c6ec6c8bd8b0f0772164b8f98b201f67d6b64eb862065cf0d005793a877",
+        "tp": 18171,
+        "fp": 22051,
+        "fn": 13858,
+        "water_iou": 0.3360022189349112,
+        "f1": 0.5029964983183624
+      },
+      "assam-unet-8-v1": {
+        "model": "assam-unet-8-v1",
+        "checkpoint": "cc24eed8af4db134f23403ba7f863ff6a266e97d1f7e969dabeda1c20ae5b656",
+        "tp": 23848,
+        "fp": 35025,
+        "fn": 8181,
+        "water_iou": 0.35565365228025175,
+        "f1": 0.5246969263602561
+      },
+      "assam-unet-8-v2": {
+        "model": "assam-unet-8-v2",
+        "checkpoint": "61af0a59a9590f2e3dc4df57aae991522d5ee1f8413b122d74949a357d27a7a3",
+        "tp": 19914,
+        "fp": 24244,
+        "fn": 12115,
+        "water_iou": 0.35388196826186624,
+        "f1": 0.5227663512147742
+      },
+      "baseline": {
+        "model": "assam-dual-sigma0-v2",
+        "checkpoint": null,
+        "tp": 25668,
+        "fp": 43343,
+        "fn": 6361,
+        "water_iou": 0.3405508676962267,
+        "f1": 0.5080760095011877
+      }
+    }
+  },
+  "Nagaon_20160812": {
+    "source_sha256": "f5c4a7d63fe210594335ad8fc8b3a6b8f4badc1ba8f753510ced23001c32c52b",
+    "labelled_cells": 218587,
+    "water_cells": 32029,
+    "results": {
+      "local-vh-otsu": {
+        "threshold_db": -15.707747459411621,
+        "tp": 27791,
+        "fp": 64814,
+        "fn": 4238,
+        "water_iou": 0.2869696312588416,
+        "f1": 0.4459617760803633
+      },
+      "assam-atrous-v3": {
+        "model": "assam-atrous-v3",
+        "checkpoint": "cc2a8a63d58ef276933b31c55383d20adfd98ca3c0b8edc61156da27511c53b4",
+        "tp": 15064,
+        "fp": 17563,
+        "fn": 16965,
+        "water_iou": 0.30375867075334734,
+        "f1": 0.4659737688690918
+      },
+      "assam-nested-v3": {
+        "model": "assam-nested-v3",
+        "checkpoint": "5b67ade98f4a90613ca75e53c206f2a1e7eb55b139e8a42a073c51e6dfe901c7",
+        "tp": 17278,
+        "fp": 20385,
+        "fn": 14751,
+        "water_iou": 0.3296447514022971,
+        "f1": 0.4958388337255352
+      },
+      "assam-unet-4-v1": {
+        "model": "assam-unet-4-v1",
+        "checkpoint": "2b8650ca14629878f12da44252dcbbb805ecfbf6bdc61869d7b02376c62741ce",
+        "tp": 20219,
+        "fp": 28263,
+        "fn": 11810,
+        "water_iou": 0.3353512903867843,
+        "f1": 0.502266771000236
+      },
+      "assam-unet-4-v2": {
+        "model": "assam-unet-4-v2",
+        "checkpoint": "f33d8c6ec6c8bd8b0f0772164b8f98b201f67d6b64eb862065cf0d005793a877",
+        "tp": 20899,
+        "fp": 25362,
+        "fn": 11130,
+        "water_iou": 0.36415117352895054,
+        "f1": 0.5338868310129008
+      },
+      "assam-unet-8-v1": {
+        "model": "assam-unet-8-v1",
+        "checkpoint": "cc24eed8af4db134f23403ba7f863ff6a266e97d1f7e969dabeda1c20ae5b656",
+        "tp": 19575,
+        "fp": 23364,
+        "fn": 12454,
+        "water_iou": 0.3533840015886484,
+        "f1": 0.5222228150677622
+      },
+      "assam-unet-8-v2": {
+        "model": "assam-unet-8-v2",
+        "checkpoint": "61af0a59a9590f2e3dc4df57aae991522d5ee1f8413b122d74949a357d27a7a3",
+        "tp": 19700,
+        "fp": 22707,
+        "fn": 12329,
+        "water_iou": 0.35990938322128035,
+        "f1": 0.5293137729055833
+      },
+      "baseline": {
+        "model": "assam-dual-gamma0-v2",
+        "checkpoint": null,
+        "tp": 26241,
+        "fp": 46338,
+        "fn": 5788,
+        "water_iou": 0.33484757614812355,
+        "f1": 0.50170159070052
+      }
+    }
+  }
+}

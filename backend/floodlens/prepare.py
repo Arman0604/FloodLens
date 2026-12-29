@@ -13,7 +13,9 @@ from .db import BENGAL, ROOT, connect, digest
 from .models import Geography, Study
 from .network import Plan, read_network
 
-DEFAULT_PLAN = ROOT / "manifests" / ("canning.json" if BENGAL else "nagaon.json")
+_LOCAL_MANIFESTS = Path(__file__).resolve().parents[1] / "manifests"
+_MANIFESTS = ROOT / "manifests" if (ROOT / "manifests").is_dir() else _LOCAL_MANIFESTS
+DEFAULT_PLAN = _MANIFESTS / ("canning.json" if BENGAL else "nagaon.json")
 
 
 def checksum(path: Path) -> str:
@@ -31,7 +33,10 @@ def verify(directory: Path, study: Study, plan_hash: str) -> None:
 
 
 def build(folder: Path, plan: Plan, plan_hash: str) -> Study:
-    graph, layers, roads = read_network(ROOT / plan.osm, plan)
+    osm_path = ROOT / plan.osm
+    if not osm_path.is_file():
+        osm_path = Path(__file__).resolve().parent / "data" / Path(plan.osm).name
+    graph, layers, roads = read_network(osm_path, plan)
     target = folder / "roads.graphml"
     nx.write_graphml(graph, target)
     restored = nx.read_graphml(target, force_multigraph=True, edge_key_type=str)

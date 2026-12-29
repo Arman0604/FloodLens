@@ -1,0 +1,81 @@
+{
+  "graph": "4e0085f8c5c8f6a4d18d70f72f69a9adc3d31a462e0048f029f1ab4845700a6e",
+  "hospital": [
+    88.66013826194308,
+    22.314282536114316
+  ],
+  "presets": [
+    {
+      "id": "block_n3749219130",
+      "label": "Canning railway station link closed",
+      "region": "se",
+      "road": "w1031577962.13.9507211170-9507211171"
+    },
+    {
+      "id": "block_n8999700674",
+      "label": "Matla Halt link closed",
+      "region": "nw",
+      "road": "w1032783907.0.9515634805-9515634806"
+    },
+    {
+      "id": "block_n10789525648",
+      "label": "Matla link closed",
+      "region": "nw",
+      "road": "w1034709868.0.9531661908-9531661909"
+    },
+    {
+      "id": "block_n10793552176",
+      "label": "Khas Kumarkhali link closed",
+      "region": "nw",
+      "road": "w1032861487.12.9516207711-9516207712"
+    },
+    {
+      "id": "block_n9507211147",
+      "label": "North junction link closed",
+      "region": "ne",
+      "road": "w1031577958.0.9507211135-9507211147"
+    },
+    {
+      "id": "block_n4004157019",
+      "label": "North riverside junction link closed",
+      "region": "ne",
+      "road": "w1286727987.13.11934340279-4004157019"
+    },
+    {
+      "id": "block_n9544108756",
+      "label": "East junction link closed",
+      "region": "ne",
+      "road": "w397632734.56.7858959136-9544108756"
+    },
+    {
+      "id": "block_n10789469527",
+      "label": "Dighirpar link closed",
+      "region": "sw",
+      "road": "w1034686679.4.9531433107-9531433108"
+    },
+    {
+      "id": "block_n10793473830",
+      "label": "Kara Kati link closed",
+      "region": "sw",
+      "road": "w1034388660.21.9529020727-9529020728"
+    },
+    {
+      "id": "block_n10793514901",
+      "label": "Nikarighata link closed",
+      "region": "se",
+      "road": "w1034397737.8.9529127810-9529127815"
+    },
+    {
+      "id": "block_n10795466577",
+      "label": "Kathalberia link closed",
+      "region": "se",
+      "road": "w397632734.90.9534106997-9534106999"
+    },
+    {
+      "id": "approach",
+      "label": "Canning Sub-Divisional Hospital link closed",
+      "region": "sw",
+      "road": "w1034689435.0.9531460329-9531460332"
+    }
+  ]
+}

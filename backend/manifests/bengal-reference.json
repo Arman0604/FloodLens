@@ -1,0 +1,44 @@
+{
+  "products": [
+    {
+      "path": "data/raw/phase51/Bengal_2020_prior.tif",
+      "year": 2020,
+      "years": [],
+      "priors": [
+        "2020-05-07",
+        "2020-05-19"
+      ],
+      "model": {
+        "id": "assam-dual-gamma0-v2",
+        "radiometry": "gamma0",
+        "score": "5x5 mean of (VV + VH) / 2 in dB, finite pairs only",
+        "threshold_db": -12.9,
+        "direction": "<=",
+        "selection": "Equal mean of train and validation tile water IoUs, lowest threshold on ties, -45 to -5 dB in 0.1 dB steps",
+        "train": [
+          "India_773682"
+        ],
+        "validation": [
+          "India_1018317"
+        ],
+        "labelled_cells": {
+          "India_773682": 225029,
+          "India_1018317": 175420
+        },
+        "selection_iou": 0.5477765707103125,
+        "tile_iou": {
+          "India_773682": 0.2644606678474232,
+          "India_1018317": 0.8310924735732018
+        },
+        "inputs": {
+          "Train_20160812_RTC.tif": "513e1e99df7cefaef9f941b65f4d81d9730e72a26ccae9e56881581416aa3d2b",
+          "India_773682_LabelHand.tif": "7bda6cb39559654842eb35a4c4a2642ffb5e74b8ca00d60c3b52ce254286ee57",
+          "Validation_20160812_RTC.tif": "24a4f5713860039fcab8654b979e95e107eed7a287ea14ea3f640104cc4f29f1",
+          "India_1018317_LabelHand.tif": "f6e9adf73f782c7778c7ea911d6c8bc86300d9d9cafc139c5215cc3dfeb84a23"
+        }
+      },
+      "sha256": "0c307c01a9ffe82151e9c828a417666a52b916c384db982bcd8aa2237ed683f7",
+      "bytes": 43111
+    }
+  ]
+}

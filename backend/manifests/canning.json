@@ -1,0 +1,27 @@
+{
+  "id": "canning-v1",
+  "name": "Canning, West Bengal",
+  "country": "India",
+  "bounds": [
+    88.625,
+    22.28,
+    88.7,
+    22.35
+  ],
+  "crs": "EPSG:32645",
+  "snapshot": "2026-12-28",
+  "osm": "backend/floodlens/data/canning.osm.gz",
+  "sha256": "e858886ac65c51997a2eb32df6a6cdf43a47d0f9c31d7bd0532eb81ad4f66486",
+  "snap_m": 160.0,
+  "boundary_m": 60.0,
+  "anchor": "9531460329",
+  "footprints": {
+    "Canning_20200525": [
+      88.625,
+      22.28,
+      88.7,
+      22.35
+    ]
+  },
+  "radar_date": "2020-05-25"
+}

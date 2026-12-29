@@ -16,7 +16,8 @@ from rasterio.warp import transform_bounds
 from ..db import BENGAL, CUSTOM, ROOT
 from ..prepare import checksum
 
-MANIFESTS = ROOT / "manifests"
+_LOCAL_MANIFESTS = Path(__file__).resolve().parents[2] / "manifests"
+MANIFESTS = ROOT / "manifests" if (ROOT / "manifests").is_dir() else _LOCAL_MANIFESTS
 PLAN = json.loads((MANIFESTS / "india.json").read_bytes())
 ASSETS = {Path(a["path"]).name: a for a in json.loads((MANIFESTS / "assets.json").read_bytes())}
 FILES = {a["sha256"]: name for name, a in ASSETS.items() if "_S1" in name}

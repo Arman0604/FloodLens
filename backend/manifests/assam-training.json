@@ -1,0 +1,39 @@
+{
+  "version": "assam-unet-v1",
+  "preprocessing": "10m-db-zscore-v1",
+  "architectures": {
+    "assam-unet-8-v1": 8,
+    "assam-unet-4-v1": 4
+  },
+  "seed": 7142,
+  "threads": 2,
+  "patch": 128,
+  "stride": 96,
+  "batch": 3,
+  "steps_per_epoch": 20,
+  "max_epochs": 12,
+  "patience": 3,
+  "lr": 0.003,
+  "weight_decay": 0.01,
+  "overfit_steps": 45,
+  "train": [
+    "India_773682"
+  ],
+  "weak_train": [
+    "India_5575237",
+    "India_627783",
+    "India_3227107"
+  ],
+  "validation": [
+    "India_1018317"
+  ],
+  "development": [
+    "India_285297"
+  ],
+  "classes": {
+    "ignore": -1,
+    "non_water": 0,
+    "water": 1
+  },
+  "selection": "Maximum mean validation water IoU across sigma0 and gamma0, earliest epoch on ties. Thresholds 0.05 through 0.95 by 0.05, closest to 0.5 on ties."
+}

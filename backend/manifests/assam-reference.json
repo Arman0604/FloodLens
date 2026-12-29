@@ -1,0 +1,287 @@
+{
+  "annual": {
+    "2011": {
+      "path": "data/sources/yearlyClassification2011-0000200000-0001080000.tif",
+      "sha256": "fccb7a3c6cb0c7bc4f15cfdd2560d0a9363630bb4b6898a45d99c07a2ccc24c3",
+      "bytes": 23574531,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER4-0/tiles/yearlyClassification2011/yearlyClassification2011-0000200000-0001080000.tif"
+    },
+    "2012": {
+      "path": "data/sources/yearlyClassification2012-0000200000-0001080000.tif",
+      "sha256": "815d75765b65f1693306ba7332fe0141919d672e96157b37b9968c7774915944",
+      "bytes": 23094356,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER4-0/tiles/yearlyClassification2012/yearlyClassification2012-0000200000-0001080000.tif"
+    },
+    "2013": {
+      "path": "data/sources/yearlyClassification2013-0000200000-0001080000.tif",
+      "sha256": "59cc7fe8479e9f38a57d72fa7193bd55a9905927e050cbd4c88ae8bd389d9661",
+      "bytes": 23566904,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER4-0/tiles/yearlyClassification2013/yearlyClassification2013-0000200000-0001080000.tif"
+    },
+    "2014": {
+      "path": "data/sources/yearlyClassification2014-0000200000-0001080000.tif",
+      "sha256": "b25d5f4b6fcb7840ecdebdfc1fb18412888e044fdf82bc3d2927d89e6dfb6a39",
+      "bytes": 23482913,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER4-0/tiles/yearlyClassification2014/yearlyClassification2014-0000200000-0001080000.tif"
+    },
+    "2015": {
+      "path": "data/sources/yearlyClassification2015-0000200000-0001080000.tif",
+      "sha256": "7089dd60dbfe957455264c351acbedc55b75b8e0098be9fac2cdde32f81433af",
+      "bytes": 23982978,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER4-0/tiles/yearlyClassification2015/yearlyClassification2015-0000200000-0001080000.tif"
+    },
+    "2016": {
+      "path": "data/sources/yearlyClassification2016-0000200000-0001080000.tif",
+      "sha256": "e25b22d450944b54dbc3caffbe8732e710581dd410a54ed377f8b4fffae4d793",
+      "bytes": 23995567,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER4-0/tiles/yearlyClassification2016/yearlyClassification2016-0000200000-0001080000.tif"
+    },
+    "2017": {
+      "path": "data/sources/yearlyClassification2017-0000200000-0001080000.tif",
+      "sha256": "88d2eb16adc17724d5a3159b3850e66fc0582e6873a06c0568c3a35bdc7d35af",
+      "bytes": 24003090,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER4-0/tiles/yearlyClassification2017/yearlyClassification2017-0000200000-0001080000.tif"
+    },
+    "2018": {
+      "path": "data/sources/yearlyClassification2018-0000200000-0001080000.tif",
+      "sha256": "ed0673dbc2ec68fd57a268c86173847804f0d5eb203b54d429c7682a95924114",
+      "bytes": 24023718,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER4-0/tiles/yearlyClassification2018/yearlyClassification2018-0000200000-0001080000.tif"
+    },
+    "2019": {
+      "path": "data/sources/yearlyClassification2019-0000200000-0001080000.tif",
+      "sha256": "58c26a2a094b38f725fdba0a3eacba621439ed555ea3d492a7b99076b2f1deda",
+      "bytes": 27145260,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER4-0/tiles/yearlyClassification2019/yearlyClassification2019-0000200000-0001080000.tif"
+    },
+    "2020": {
+      "path": "data/sources/yearlyClassification2020-0000200000-0001080000.tif",
+      "sha256": "be4c0604da073bc28c9eb6ed8c52c3634c6c378a742ac3ad6737cf59df37d75a",
+      "bytes": 27135171,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER4-0/tiles/yearlyClassification2020/yearlyClassification2020-0000200000-0001080000.tif"
+    },
+    "2021": {
+      "path": "data/sources/yearlyClassification2021_0000200000-0001080000.tif",
+      "sha256": "5cc5c7a1773e2fd08617aa19c5c6ebfdcd91132c59358dd33b8d29c770a9ffbc",
+      "bytes": 27520882,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER5-0/tiles/yearlyClassification2021/yearlyClassification2021_0000200000-0001080000.tif"
+    }
+  },
+  "products": [
+    {
+      "path": "data/raw/phase51/Assam_2016.tif",
+      "sha256": "08b3ff95b28de9451b0fa94593806d9e006650090795d6c4c17e792e87a08113",
+      "bytes": 37180,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/",
+      "year": 2016,
+      "years": [
+        2015,
+        2014,
+        2013,
+        2012,
+        2011
+      ],
+      "rights": "EC JRC / Google, Copernicus; modified Sentinel-1 data where listed",
+      "priors": [],
+      "model": null
+    },
+    {
+      "path": "data/raw/phase51/Assam_2016_prior.tif",
+      "sha256": "03b35d0844578446fa486c37cb797ac3b7b6f395ce40abf78cbc8e3f1daf7d31",
+      "bytes": 114506,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/",
+      "year": 2016,
+      "years": [
+        2015,
+        2014,
+        2013,
+        2012,
+        2011
+      ],
+      "rights": "EC JRC / Google, Copernicus; modified Sentinel-1 data where listed",
+      "priors": [
+        "2016-01-09",
+        "2016-02-02"
+      ],
+      "model": {
+        "id": "assam-dual-gamma0-v2",
+        "radiometry": "gamma0",
+        "score": "5x5 mean of (VV + VH) / 2 in dB, finite pairs only",
+        "threshold_db": -12.9,
+        "direction": "<=",
+        "selection": "Equal mean of train and validation tile water IoUs, lowest threshold on ties, -45 to -5 dB in 0.1 dB steps",
+        "train": [
+          "India_773682"
+        ],
+        "validation": [
+          "India_1018317"
+        ],
+        "labelled_cells": {
+          "India_773682": 225029,
+          "India_1018317": 175420
+        },
+        "selection_iou": 0.5477765707103125,
+        "tile_iou": {
+          "India_773682": 0.2644606678474232,
+          "India_1018317": 0.8310924735732018
+        },
+        "inputs": {
+          "Train_20160812_RTC.tif": "513e1e99df7cefaef9f941b65f4d81d9730e72a26ccae9e56881581416aa3d2b",
+          "India_773682_LabelHand.tif": "7bda6cb39559654842eb35a4c4a2642ffb5e74b8ca00d60c3b52ce254286ee57",
+          "Validation_20160812_RTC.tif": "24a4f5713860039fcab8654b979e95e107eed7a287ea14ea3f640104cc4f29f1",
+          "India_1018317_LabelHand.tif": "f6e9adf73f782c7778c7ea911d6c8bc86300d9d9cafc139c5215cc3dfeb84a23"
+        }
+      }
+    },
+    {
+      "path": "data/raw/phase51/Assam_2017.tif",
+      "sha256": "4a814f827737cd6d5b5fe3f46be51c9f27523fb0ca6014fa4320b0e5abc314b9",
+      "bytes": 38782,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/",
+      "year": 2017,
+      "years": [
+        2016,
+        2015,
+        2014,
+        2013,
+        2012
+      ],
+      "rights": "EC JRC / Google, Copernicus; modified Sentinel-1 data where listed",
+      "priors": [],
+      "model": null
+    },
+    {
+      "path": "data/raw/phase51/Assam_2018.tif",
+      "sha256": "39e0a96a2d2430290fb70fc3c346fc83377a0f9d42a3c69bee61b3711ee74805",
+      "bytes": 38147,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/",
+      "year": 2018,
+      "years": [
+        2017,
+        2016,
+        2015,
+        2014,
+        2013
+      ],
+      "rights": "EC JRC / Google, Copernicus; modified Sentinel-1 data where listed",
+      "priors": [],
+      "model": null
+    },
+    {
+      "path": "data/raw/phase51/Assam_2019.tif",
+      "sha256": "893aee1dc995abca07c32d85c3d368279bfef102bbe59bc24d642ec957bd8ac0",
+      "bytes": 38280,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/",
+      "year": 2019,
+      "years": [
+        2018,
+        2017,
+        2016,
+        2015,
+        2014
+      ],
+      "rights": "EC JRC / Google, Copernicus; modified Sentinel-1 data where listed",
+      "priors": [],
+      "model": null
+    },
+    {
+      "path": "data/raw/phase51/Assam_2020.tif",
+      "sha256": "94ede4b28ff86848f18617c6def162a5702871a0b6481c7c6b333fad69ea51b4",
+      "bytes": 38124,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/",
+      "year": 2020,
+      "years": [
+        2019,
+        2018,
+        2017,
+        2016,
+        2015
+      ],
+      "rights": "EC JRC / Google, Copernicus; modified Sentinel-1 data where listed",
+      "priors": [],
+      "model": null
+    },
+    {
+      "path": "data/raw/phase51/Assam_2021.tif",
+      "sha256": "74d2dee4cd18e8bda32a7bc4b07a8dfd4469d97f4d5dcb8dfbb1eb24e5d16dd0",
+      "bytes": 39627,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/",
+      "year": 2021,
+      "years": [
+        2020,
+        2019,
+        2018,
+        2017,
+        2016
+      ],
+      "rights": "EC JRC / Google, Copernicus; modified Sentinel-1 data where listed",
+      "priors": [],
+      "model": null
+    },
+    {
+      "path": "data/raw/phase51/Assam_2022.tif",
+      "sha256": "e0aa236621cc0314ca349b4d368318029d38a895bc87af200745e3b8378d3a79",
+      "bytes": 38917,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/",
+      "year": 2022,
+      "years": [
+        2021,
+        2020,
+        2019,
+        2018,
+        2017
+      ],
+      "rights": "EC JRC / Google, Copernicus; modified Sentinel-1 data where listed",
+      "priors": [],
+      "model": null
+    },
+    {
+      "path": "data/raw/phase51/Assam_2022_prior.tif",
+      "sha256": "5c8bb1d1c6a4319c00b6e9b4ac29265e4f207e861989f1e1ff77b92b1d0bea47",
+      "bytes": 124850,
+      "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/",
+      "year": 2022,
+      "years": [
+        2021,
+        2020,
+        2019,
+        2018,
+        2017
+      ],
+      "rights": "EC JRC / Google, Copernicus; modified Sentinel-1 data where listed",
+      "priors": [
+        "2022-01-01",
+        "2022-02-06"
+      ],
+      "model": {
+        "id": "assam-dual-gamma0-v2",
+        "radiometry": "gamma0",
+        "score": "5x5 mean of (VV + VH) / 2 in dB, finite pairs only",
+        "threshold_db": -12.9,
+        "direction": "<=",
+        "selection": "Equal mean of train and validation tile water IoUs, lowest threshold on ties, -45 to -5 dB in 0.1 dB steps",
+        "train": [
+          "India_773682"
+        ],
+        "validation": [
+          "India_1018317"
+        ],
+        "labelled_cells": {
+          "India_773682": 225029,
+          "India_1018317": 175420
+        },
+        "selection_iou": 0.5477765707103125,
+        "tile_iou": {
+          "India_773682": 0.2644606678474232,
+          "India_1018317": 0.8310924735732018
+        },
+        "inputs": {
+          "Train_20160812_RTC.tif": "513e1e99df7cefaef9f941b65f4d81d9730e72a26ccae9e56881581416aa3d2b",
+          "India_773682_LabelHand.tif": "7bda6cb39559654842eb35a4c4a2642ffb5e74b8ca00d60c3b52ce254286ee57",
+          "Validation_20160812_RTC.tif": "24a4f5713860039fcab8654b979e95e107eed7a287ea14ea3f640104cc4f29f1",
+          "India_1018317_LabelHand.tif": "f6e9adf73f782c7778c7ea911d6c8bc86300d9d9cafc139c5215cc3dfeb84a23"
+        }
+      }
+    }
+  ]
+}

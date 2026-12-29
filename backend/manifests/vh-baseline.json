@@ -1,0 +1,20 @@
+{
+  "id": "assam-vh-v1",
+  "band": "VH",
+  "direction": "<=",
+  "threshold_db": -22.5,
+  "selection": "Highest water IoU, lowest threshold on ties, -45 to -5 dB in 0.1 dB steps",
+  "validation": [
+    "India_1018317"
+  ],
+  "inputs": {
+    "India_1018317_S1Hand.tif": "1a84fbcb7a0db45a5187ebd4acc052c9bf93ddad4a443425f173c01e00871300",
+    "India_1018317_LabelHand.tif": "f6e9adf73f782c7778c7ea911d6c8bc86300d9d9cafc139c5215cc3dfeb84a23"
+  },
+  "labelled_cells": 175420,
+  "positive_cells": 134143,
+  "true_positive": 131900,
+  "false_positive": 17846,
+  "selection_iou": 0.8678259610892893,
+  "grid": "EPSG:32646, 10 m, bilinear dB, nearest labels"
+}

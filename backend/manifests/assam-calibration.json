@@ -1,0 +1,113 @@
+[
+  {
+    "tile": "India_8495295",
+    "bounds": [
+      92.49341626185512,
+      26.26242699429103,
+      92.53941000440204,
+      26.308420736837952
+    ],
+    "S1Weak": {
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S1Weak/India_8495295_S1Weak.tif",
+      "path": "data/raw/phase7/India_8495295_S1Weak.tif",
+      "sha256": "b760085732a330f0a7420900d4dff878ecfa03588757d262263b26fc6eaf59f0"
+    },
+    "S2IndexLabelWeak": {
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S2IndexLabelWeak/India_8495295_S2IndexLabelWeak.tif",
+      "path": "data/raw/phase7/India_8495295_S2IndexLabelWeak.tif",
+      "sha256": "5eb4be6186a58ee30dd8c7d91e80d896deab0b8089a81eb00d5d9b20eaea54a8"
+    },
+    "rtc": {
+      "path": "data/raw/phase7/India_8495295_20160812_RTC.tif",
+      "sha256": "cb6895988a513dae24022a5b11720921784af9228bc22bfb4a1e78d5d3c75724",
+      "bytes": 1702748,
+      "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_rtc",
+      "source_date": "2016-08-12",
+      "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+      "bands": {
+        "vv": {
+          "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_8C18/measurement/iw-vv.rtc.tiff",
+          "checksum": "fe94be6459bfc8f8746431a6c5ca9369"
+        },
+        "vh": {
+          "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_8C18/measurement/iw-vh.rtc.tiff",
+          "checksum": "62190a008e68789efa18255932a2212d"
+        }
+      }
+    }
+  },
+  {
+    "tile": "India_8739506",
+    "bounds": [
+      92.7233849745897,
+      26.40040822193179,
+      92.76937871713663,
+      26.446401964478714
+    ],
+    "S1Weak": {
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S1Weak/India_8739506_S1Weak.tif",
+      "path": "data/raw/phase7/India_8739506_S1Weak.tif",
+      "sha256": "8fb786fff434c0d0cc989fa809fc92096a2579f608128fb63ecf3d335169ad54"
+    },
+    "S2IndexLabelWeak": {
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S2IndexLabelWeak/India_8739506_S2IndexLabelWeak.tif",
+      "path": "data/raw/phase7/India_8739506_S2IndexLabelWeak.tif",
+      "sha256": "3e38fa8c62ca0b389fa889aecfda57845964a231728e347e1938a58bf5b955e2"
+    },
+    "rtc": {
+      "path": "data/raw/phase7/India_8739506_20160812_RTC.tif",
+      "sha256": "afcdaf4f51994be8fba24981bfb112af9f82b062734f83bc30c5669ef21e4813",
+      "bytes": 1681252,
+      "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_rtc",
+      "source_date": "2016-08-12",
+      "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+      "bands": {
+        "vv": {
+          "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_8C18/measurement/iw-vv.rtc.tiff",
+          "checksum": "fe94be6459bfc8f8746431a6c5ca9369"
+        },
+        "vh": {
+          "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_8C18/measurement/iw-vh.rtc.tiff",
+          "checksum": "62190a008e68789efa18255932a2212d"
+        }
+      }
+    }
+  },
+  {
+    "tile": "India_1677419",
+    "bounds": [
+      92.6773912320428,
+      26.17043950919719,
+      92.72338497458972,
+      26.216433251744114
+    ],
+    "S1Weak": {
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S1Weak/India_1677419_S1Weak.tif",
+      "path": "data/raw/phase7/India_1677419_S1Weak.tif",
+      "sha256": "0a0f7f933a14113bad03d1bd82b82d2eb27e87a12e26bd289ab018c4fbd7383a"
+    },
+    "S2IndexLabelWeak": {
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S2IndexLabelWeak/India_1677419_S2IndexLabelWeak.tif",
+      "path": "data/raw/phase7/India_1677419_S2IndexLabelWeak.tif",
+      "sha256": "f2e939bf863156f84738da8cad76b311176af3b97201d82031b9ed6f4e7bae22"
+    },
+    "rtc": {
+      "path": "data/raw/phase7/India_1677419_20160812_RTC.tif",
+      "sha256": "ce00283b4bb337413ac756a1f6b5f9df574ebf084d28e9b2db9788c0befed940",
+      "bytes": 1676864,
+      "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_rtc",
+      "source_date": "2016-08-12",
+      "rights": "Contains modified Copernicus Sentinel data via Microsoft Planetary Computer",
+      "bands": {
+        "vv": {
+          "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_8C18/measurement/iw-vv.rtc.tiff",
+          "checksum": "fe94be6459bfc8f8746431a6c5ca9369"
+        },
+        "vh": {
+          "source": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2016/8/12/IW/DV/S1A_IW_GRDH_1SDV_20160812T234651_20160812T234716_012574_013B43_8C18/measurement/iw-vh.rtc.tiff",
+          "checksum": "62190a008e68789efa18255932a2212d"
+        }
+      }
+    }
+  }
+]

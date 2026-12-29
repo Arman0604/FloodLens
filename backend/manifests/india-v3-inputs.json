@@ -1,0 +1,850 @@
+[
+  {
+    "tile": "India_1072277",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_1072277_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_1072277_S1Hand.tif",
+      "sha256": "a77bd81e7735a427634f2a745937943d2bc6c9d3be272a14ce7e7dd5cc97dd23"
+    },
+    "water": 22546,
+    "labelled": 262142,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_1072277_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_1072277_LabelHand.tif",
+      "sha256": "3c666009079d0fc3d5a4db049358b36516a069b425528d8288a85b07a8b0a206"
+    }
+  },
+  {
+    "tile": "India_324254",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_324254_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_324254_S1Hand.tif",
+      "sha256": "2f8789d42a2cafa15ee49252004a9a2defec98ba895ad1949ef78028324efd1e"
+    },
+    "water": 3883,
+    "labelled": 262144,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_324254_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_324254_LabelHand.tif",
+      "sha256": "d01d6cef2fd22a66a7abf358a800367ed372a901043f3190d20ceb9419ee7a78"
+    }
+  },
+  {
+    "tile": "India_177319",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_177319_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_177319_S1Hand.tif",
+      "sha256": "5afa85ff59ab4bd5db9e3eb96f6473724eae5883de2f7ff7dfb777a21a3fdb4b"
+    },
+    "water": 1595,
+    "labelled": 257225,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_177319_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_177319_LabelHand.tif",
+      "sha256": "8693a4b3ce9b6e06ac1d281de4fd184ddea8241f30078092db7b311c5fa79113"
+    }
+  },
+  {
+    "tile": "India_391908",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_391908_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_391908_S1Hand.tif",
+      "sha256": "0eb7787d56e12aa2ff643a1e7304f2b18ae68cf883c58cd0951511f74293403f"
+    },
+    "water": 25989,
+    "labelled": 211832,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_391908_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_391908_LabelHand.tif",
+      "sha256": "547d7e34df00f22ef62e27078633fecff658df04dbf6938b51792c907b8c1c86"
+    }
+  },
+  {
+    "tile": "India_166709",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_166709_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_166709_S1Hand.tif",
+      "sha256": "33603416eb7ca6b601a7d88e952a3fe2d91419b862a241dc495e8cd4f9264654"
+    },
+    "water": 8839,
+    "labelled": 256894,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_166709_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_166709_LabelHand.tif",
+      "sha256": "706f6b729d8ba713688daf93158d566c136b806a5669b90f91cc71e3c39af82e"
+    }
+  },
+  {
+    "tile": "India_534470",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_534470_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_534470_S1Hand.tif",
+      "sha256": "c9f77bf8a8ee5d51bf2bafc6867180c193f0f2d6a2657fd6d8958b89a4d8f41f"
+    },
+    "water": 7434,
+    "labelled": 250570,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_534470_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_534470_LabelHand.tif",
+      "sha256": "0d06f70c24f19b536ff1bff8c50308b4adc9bb8ebf10ebceff544134e1497689"
+    }
+  },
+  {
+    "tile": "India_773682",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_773682_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_773682_S1Hand.tif",
+      "sha256": "53e1bfc6af232f5a1cdb3893b0b6b06c4e70ca9b6e141740e1d27a6dd5efded0"
+    },
+    "water": 30959,
+    "labelled": 252793,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_773682_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_773682_LabelHand.tif",
+      "sha256": "7bda6cb39559654842eb35a4c4a2642ffb5e74b8ca00d60c3b52ce254286ee57"
+    }
+  },
+  {
+    "tile": "India_956930",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_956930_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_956930_S1Hand.tif",
+      "sha256": "6d092ee7c30d0f7bc58396fba3b426303af495cf08a8269a1d53095843460359"
+    },
+    "water": 40096,
+    "labelled": 237130,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_956930_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_956930_LabelHand.tif",
+      "sha256": "f9f73271b9cddee3fefd5f642defbb4198e67f7837614eea7abb6540d59511f0"
+    }
+  },
+  {
+    "tile": "India_979278",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_979278_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_979278_S1Hand.tif",
+      "sha256": "2a6457391987f87dbb39037f1d3270f20bca2e39453050bd4a5256fc203415f8"
+    },
+    "water": 5437,
+    "labelled": 109069,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_979278_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_979278_LabelHand.tif",
+      "sha256": "aaf6ebc78c6cc70d6e7d7427a5c97fe7d046286b7c804fdb3e16e0d20aa658b5"
+    }
+  },
+  {
+    "tile": "India_664410",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_664410_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_664410_S1Hand.tif",
+      "sha256": "e60bddb7ed7f9c38f681193a183e49261d9792e3cdf37cb76491e7be2243dda9"
+    },
+    "water": 13526,
+    "labelled": 262142,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_664410_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_664410_LabelHand.tif",
+      "sha256": "66e20dd4222c572024e8d0037750e8716c8ea1b132597f843a44345d6e075b29"
+    }
+  },
+  {
+    "tile": "India_747970",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_747970_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_747970_S1Hand.tif",
+      "sha256": "516465bdaa35ceea8d46abe65f4198c63b3aad8360e174d79b1d0024d3b98092"
+    },
+    "water": 5007,
+    "labelled": 246517,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_747970_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_747970_LabelHand.tif",
+      "sha256": "cb2c79907ff5b155b728dee3973bafc1fb87f58e67c3d2786931c1af3a7b4c0c"
+    }
+  },
+  {
+    "tile": "India_207862",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_207862_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_207862_S1Hand.tif",
+      "sha256": "22b353fe3c68edc2b4aafc8bb0a079de157377ac3d7867719427f6f2e77fdd44"
+    },
+    "water": 21028,
+    "labelled": 200115,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_207862_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_207862_LabelHand.tif",
+      "sha256": "2dfeca2e22fe538b88f03b19b464ac0c0003e61b435f0357c2e851a24a1e12ac"
+    }
+  },
+  {
+    "tile": "India_500266",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_500266_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_500266_S1Hand.tif",
+      "sha256": "a278f76fe2f3fab425705bb17ebdead4fd58473a0d8eff6c49ff7b8977089b40"
+    },
+    "water": 38181,
+    "labelled": 262141,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_500266_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_500266_LabelHand.tif",
+      "sha256": "f72ef9c427c93f6d05470f239930f2ecc0eb2a2d1441a303486240a1453e3441"
+    }
+  },
+  {
+    "tile": "India_179238",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_179238_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_179238_S1Hand.tif",
+      "sha256": "66f9fb02d4a6233269bd82ec9dbdcaa97c46e4f0a201f4030829a6bdd4a774c3"
+    },
+    "water": 11592,
+    "labelled": 192482,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_179238_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_179238_LabelHand.tif",
+      "sha256": "38107d87b1327813ec83b10d75e49c564cf1de649ac2488eced8d3c5bf693c3f"
+    }
+  },
+  {
+    "tile": "India_287642",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_287642_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_287642_S1Hand.tif",
+      "sha256": "77e7343fbe818c3be93f3732d2f057ebdfc1aa202245a59ae30aaaf38594154a"
+    },
+    "water": 17914,
+    "labelled": 115377,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_287642_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_287642_LabelHand.tif",
+      "sha256": "6d474034646815470b0327d82be233ae8a359081d0cc53e48b2fc204c8588f25"
+    }
+  },
+  {
+    "tile": "India_774689",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_774689_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_774689_S1Hand.tif",
+      "sha256": "f0d5171ed0eea8297595db3489015b562d1e120c70806cf226994d4395d585c2"
+    },
+    "water": 18855,
+    "labelled": 237980,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_774689_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_774689_LabelHand.tif",
+      "sha256": "e49de9eb03f76dcf673e0facf890ded010376fe8b5165dc7379b3578feb0b2a3"
+    }
+  },
+  {
+    "tile": "India_383430",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_383430_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_383430_S1Hand.tif",
+      "sha256": "c90e092e5995577cff25789d6dd3e568bd7a52e8e1cf565c294d4872cc9f260d"
+    },
+    "water": 39228,
+    "labelled": 251271,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_383430_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_383430_LabelHand.tif",
+      "sha256": "3740b8a2e81540781360aea205250a6a9476b927e32f3fd5b86bee932efb2b69"
+    }
+  },
+  {
+    "tile": "India_373039",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_373039_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_373039_S1Hand.tif",
+      "sha256": "10088c37b464d500149e803f3ad743155e73b4eaa51942ced05643d61ab71a12"
+    },
+    "water": 1509,
+    "labelled": 242783,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_373039_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_373039_LabelHand.tif",
+      "sha256": "a19ee77a4f4023581ea565c98e7f1dff244825fd81aef5889b7dfff602fb24b0"
+    }
+  },
+  {
+    "tile": "India_698338",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_698338_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_698338_S1Hand.tif",
+      "sha256": "d6381f7c72e560e4f44de164f9689bd88457e0f39adb89c0c0e21606581575de"
+    },
+    "water": 9936,
+    "labelled": 227984,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_698338_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_698338_LabelHand.tif",
+      "sha256": "22b25cba554c4581bd46865cee6143150590d65b14681f8250387b55ffa73923"
+    }
+  },
+  {
+    "tile": "India_1017769",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_1017769_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_1017769_S1Hand.tif",
+      "sha256": "3db2f06ab052abea0dd47612a918c81e21bb2451a9573399abbc7fa4a3a320ec"
+    },
+    "water": 98143,
+    "labelled": 172971,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_1017769_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_1017769_LabelHand.tif",
+      "sha256": "c5535788f6eaaeb5386c10102f9c4923ebc1eedf794dd8c408cf8a2780629796"
+    }
+  },
+  {
+    "tile": "India_981708",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_981708_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_981708_S1Hand.tif",
+      "sha256": "241cdcceeb5984a47018232a75e5286cb0b4c64e04506330aaa40bb2d94deeb4"
+    },
+    "water": 10388,
+    "labelled": 224024,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_981708_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_981708_LabelHand.tif",
+      "sha256": "81c76ccd3dc9fdb731ca1e0796215f486e0c70e78d73b663a65b4f66d3ba1e18"
+    }
+  },
+  {
+    "tile": "India_91379",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_91379_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_91379_S1Hand.tif",
+      "sha256": "bee1213abf087c670e479e9c1c9c029efb3d0cf714943d0bff04a88185ddc149"
+    },
+    "water": 29594,
+    "labelled": 262133,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_91379_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_91379_LabelHand.tif",
+      "sha256": "cac872eb9b59c21754d465033cb79cab91b66f833ca8a832d1150bb9acae088b"
+    }
+  },
+  {
+    "tile": "India_59460",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_59460_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_59460_S1Hand.tif",
+      "sha256": "83456b355e9ec267de8543a677deb8c2f2b1a7241a7b910d77c473324aa16f53"
+    },
+    "water": 315,
+    "labelled": 209353,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_59460_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_59460_LabelHand.tif",
+      "sha256": "e2e59c851ec18a8e73975f46779a0a4b186741830478b67474ad10fb5c2f9409"
+    }
+  },
+  {
+    "tile": "India_624341",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_624341_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_624341_S1Hand.tif",
+      "sha256": "0bd99dd05d6832e520f7d267eeecdb13fd13e6443a6a50f1ff97ea9092b71bf6"
+    },
+    "water": 3224,
+    "labelled": 262142,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_624341_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_624341_LabelHand.tif",
+      "sha256": "8cfedfab55b2eadc9a76642ad267af45446cb8dd1fcfdddec2886438f0c782cc"
+    }
+  },
+  {
+    "tile": "India_566697",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_566697_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_566697_S1Hand.tif",
+      "sha256": "31d091773343b692cf7d72481c2bd7d27df520c42a26dd2c2c7fbd4ee35bbcbd"
+    },
+    "water": 14719,
+    "labelled": 215703,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_566697_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_566697_LabelHand.tif",
+      "sha256": "8ecbf383afb32207845e6f0e1e896b0c404ce7f7fbaa5be599e8f10ab5989a4a"
+    }
+  },
+  {
+    "tile": "India_804466",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_804466_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_804466_S1Hand.tif",
+      "sha256": "6ab387987072e405fb5fb18884340e6d78e235a9b0b5439866a0d055190e8e2a"
+    },
+    "water": 50228,
+    "labelled": 262134,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_804466_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_804466_LabelHand.tif",
+      "sha256": "4c60ddbdfd3844fd4252c5c3ee02b65670cf6331d353fc4c48315bab323aeb57"
+    }
+  },
+  {
+    "tile": "India_103447",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_103447_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_103447_S1Hand.tif",
+      "sha256": "5827b63630493152fe45660f33fe3d111bd5e8e9e9573cb18ac73704a4cc14a9"
+    },
+    "water": 26977,
+    "labelled": 163567,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_103447_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_103447_LabelHand.tif",
+      "sha256": "74b9f50208d5162af149a527579b303dd94eeb5c6ca58895419469954bca254b"
+    }
+  },
+  {
+    "tile": "India_136196",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_136196_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_136196_S1Hand.tif",
+      "sha256": "1b78a066ef0786aa470bd798006c1a5ff8d1117239ceb04600c042322e5197be"
+    },
+    "water": 0,
+    "labelled": 211744,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_136196_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_136196_LabelHand.tif",
+      "sha256": "e7c519b5873ad75214005e00dac6dcbd6342c8695fe3641076af8b719cd4daf4"
+    }
+  },
+  {
+    "tile": "India_842775",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_842775_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_842775_S1Hand.tif",
+      "sha256": "faf120f0c8e4b3e4deac373c46c2e90d5402050d01ab513f75a765aed58ba6de"
+    },
+    "water": 5929,
+    "labelled": 246418,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_842775_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_842775_LabelHand.tif",
+      "sha256": "f38837ac5698865fee84ad06cd8217da858b162b008efceda39ec15a62c8444e"
+    }
+  },
+  {
+    "tile": "India_25540",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_25540_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_25540_S1Hand.tif",
+      "sha256": "23c56172d1d9a32425e75f048397b4199f069d0fa720befc4b315535cecd9a37"
+    },
+    "water": 11559,
+    "labelled": 188625,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_25540_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_25540_LabelHand.tif",
+      "sha256": "6780a00a020b06a584590b4e04c6c8ccc00211a29aac1f2a8bd9f327d574dc9a"
+    }
+  },
+  {
+    "tile": "India_56450",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_56450_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_56450_S1Hand.tif",
+      "sha256": "22d6ebd641bf53dac257316be74c96afb548bbbe75adf764daf1827bdfed4832"
+    },
+    "water": 82,
+    "labelled": 181248,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_56450_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_56450_LabelHand.tif",
+      "sha256": "e4b2731993bd93966c4f67f5b68652c22b96f357eaa6ab6cfc4fbda8e892bc60"
+    }
+  },
+  {
+    "tile": "India_135434",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_135434_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_135434_S1Hand.tif",
+      "sha256": "6eddaf8da77935639fd066bc5c31a40201166434b60b29e6e9c8a9b2c8bb1cc5"
+    },
+    "water": 10312,
+    "labelled": 117150,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_135434_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_135434_LabelHand.tif",
+      "sha256": "b47d474f91a2e495bc6f894e431abeba42b4b3e1d8e2d00c123da319dd808b46"
+    }
+  },
+  {
+    "tile": "India_652725",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_652725_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_652725_S1Hand.tif",
+      "sha256": "4a6147de10d7454c959856bdc7deb2f203cc093030925b06b44a091e16c591be"
+    },
+    "water": 21795,
+    "labelled": 262094,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_652725_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_652725_LabelHand.tif",
+      "sha256": "8b930415db4f8a83ae2219fb46074085385db39c306507de5f8f91907d9bcd9b"
+    }
+  },
+  {
+    "tile": "India_943439",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_943439_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_943439_S1Hand.tif",
+      "sha256": "ab689f300cd381eb64372f41afc257d5b8bf718f91b80483c4f3cb074e1ac441"
+    },
+    "water": 47609,
+    "labelled": 250096,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_943439_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_943439_LabelHand.tif",
+      "sha256": "444d84e29ad06cbba1dfdbba1d812ab1918e0ce2884cdfdff0ceb0cb54bc56dc"
+    }
+  },
+  {
+    "tile": "India_73419",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_73419_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_73419_S1Hand.tif",
+      "sha256": "927b00f697d4ce8edf4cf1bdd86e59e86d3269c34255b947df8ce1029059f684"
+    },
+    "water": 6252,
+    "labelled": 178934,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_73419_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_73419_LabelHand.tif",
+      "sha256": "cf45ae87f726ce64f5d51d13be90e3c3a834d067d5b31816a016585263a36bf2"
+    }
+  },
+  {
+    "tile": "India_591549",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_591549_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_591549_S1Hand.tif",
+      "sha256": "3674bfdcadea7af73f81153a637aedc76d13e0ddcc5e8010d5d981a590629444"
+    },
+    "water": 11054,
+    "labelled": 245709,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_591549_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_591549_LabelHand.tif",
+      "sha256": "ff69850ea4d2557bbbc6dd62bb7e8752725747f156055e431f2cea228209add2"
+    }
+  },
+  {
+    "tile": "India_273873",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_273873_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_273873_S1Hand.tif",
+      "sha256": "77c63db8985f36f4f22db169d63ead884c72920f782e7eefac695863753d4367"
+    },
+    "water": 5446,
+    "labelled": 155608,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_273873_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_273873_LabelHand.tif",
+      "sha256": "f5e434ef3403dedf717c8345a8301a2687f2cd2a043825087f66f2a98ca2a642"
+    }
+  },
+  {
+    "tile": "India_707886",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_707886_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_707886_S1Hand.tif",
+      "sha256": "034d001cf35b3284a5d2392d95af342d0d3029646fa829b6b2263ccf9f67a2e2"
+    },
+    "water": 5668,
+    "labelled": 256881,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_707886_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_707886_LabelHand.tif",
+      "sha256": "6e61d0b87928b319a56c271188b788f6d272c09c283b5131a3a1af0e8b039e83"
+    }
+  },
+  {
+    "tile": "India_265762",
+    "split": "train",
+    "S1Hand": {
+      "path": "data/local/india-v3/train/India_265762_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_265762_S1Hand.tif",
+      "sha256": "602309e9df326715a216e6115c3cb24010d6cf34d65fa974b6eaedf6ecb3c400"
+    },
+    "water": 8533,
+    "labelled": 147296,
+    "LabelHand": {
+      "path": "data/local/india-v3/train/India_265762_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_265762_LabelHand.tif",
+      "sha256": "8e23ff29cae336fafc90d8783b3e3119b2fc02178f0f3433cc3cabec97f46544"
+    }
+  },
+  {
+    "tile": "India_1050276",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_1050276_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_1050276_S1Hand.tif",
+      "sha256": "14a6d3889427e4b3e4a2b13fbc664cbc9bc84c33a3f2a63553b67cc0743bb73f"
+    },
+    "water": 49005,
+    "labelled": 255185,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_1050276_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_1050276_LabelHand.tif",
+      "sha256": "b0f21694aa0a1e5a48ccc4f66e12f5a8b3f16e606164e6cafd789b6aed121ba9"
+    }
+  },
+  {
+    "tile": "India_764946",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_764946_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_764946_S1Hand.tif",
+      "sha256": "282a63b437f0a13227286526e70bca3b58d8df15706bb230e68eda9bf743ac6b"
+    },
+    "water": 3146,
+    "labelled": 242502,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_764946_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_764946_LabelHand.tif",
+      "sha256": "742636e8efd4181a2486ddcff7f04f3b5abe75dcb1c3ed1d64bd6d74736b202b"
+    }
+  },
+  {
+    "tile": "India_118868",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_118868_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_118868_S1Hand.tif",
+      "sha256": "8a6d4e335a43de4e0c1e8595489fa8430df152e4912440b43e301118e8e108f0"
+    },
+    "water": 10782,
+    "labelled": 162148,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_118868_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_118868_LabelHand.tif",
+      "sha256": "0a83cae33a1f288bd0d9151bc1ffa2298068bbe1fc6b4368bf1f5de961f77526"
+    }
+  },
+  {
+    "tile": "India_533192",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_533192_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_533192_S1Hand.tif",
+      "sha256": "0df236173f0f1900b0c081459d6ec2de9f82261ddd3be1af4f254863621fc863"
+    },
+    "water": 49070,
+    "labelled": 135257,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_533192_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_533192_LabelHand.tif",
+      "sha256": "388c0f230d67add9a6bcc7e4fa7e1be06a443511f5a5718eb2b7d29469e88678"
+    }
+  },
+  {
+    "tile": "India_180633",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_180633_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_180633_S1Hand.tif",
+      "sha256": "6dc766dfba54ad2f07085c3c1bdd7daff8f586889cefa8c515faedf52faec1a2"
+    },
+    "water": 75763,
+    "labelled": 164555,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_180633_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_180633_LabelHand.tif",
+      "sha256": "25c6b3b8197c1a97b7e4966fbede66e44da9fabfd8699ffadaa765c2c3f8f1cc"
+    }
+  },
+  {
+    "tile": "India_244057",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_244057_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_244057_S1Hand.tif",
+      "sha256": "e630de450074796ee6cf167e4783bbe01a36ab9ecbc9f85d0313c8747afd7571"
+    },
+    "water": 5,
+    "labelled": 160537,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_244057_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_244057_LabelHand.tif",
+      "sha256": "15db1220680cbf491eefece583fae40ebc319d7c0bb2c5f354ef738a2246eaf7"
+    }
+  },
+  {
+    "tile": "India_691027",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_691027_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_691027_S1Hand.tif",
+      "sha256": "b642ecaebfd25968e2c8c7912eec49d19eb0388624d78f7ac48a86e83d13eae4"
+    },
+    "water": 8394,
+    "labelled": 254034,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_691027_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_691027_LabelHand.tif",
+      "sha256": "08e74e2119e29b1c41b59a2d6e308d92973733d81d72bdaa27e28435b05c2ee8"
+    }
+  },
+  {
+    "tile": "India_769408",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_769408_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_769408_S1Hand.tif",
+      "sha256": "9fc485e283d48b2a3965d4503ae72910330dc903137d0e843a8b3f3df6768915"
+    },
+    "water": 8582,
+    "labelled": 175907,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_769408_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_769408_LabelHand.tif",
+      "sha256": "42f0cb498d7520a26dfe6eabd3622cdd75434f7c33097aef4913fc62d913d211"
+    }
+  },
+  {
+    "tile": "India_1018317",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_1018317_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_1018317_S1Hand.tif",
+      "sha256": "1a84fbcb7a0db45a5187ebd4acc052c9bf93ddad4a443425f173c01e00871300"
+    },
+    "water": 150710,
+    "labelled": 196977,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_1018317_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_1018317_LabelHand.tif",
+      "sha256": "f6e9adf73f782c7778c7ea911d6c8bc86300d9d9cafc139c5215cc3dfeb84a23"
+    }
+  },
+  {
+    "tile": "India_869358",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_869358_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_869358_S1Hand.tif",
+      "sha256": "f0a0cd329e96feb84e80d7f0e4ec63eaa3f8c593e974a8e1baa63b3ecec36735"
+    },
+    "water": 5050,
+    "labelled": 262144,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_869358_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_869358_LabelHand.tif",
+      "sha256": "0be96bf8e2025d944f96645f994547c483336dbd6d764c3f8933b4e305cac1a4"
+    }
+  },
+  {
+    "tile": "India_164336",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_164336_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_164336_S1Hand.tif",
+      "sha256": "33cb9aff852779a15437d21ea01ef1c9eb674e77396fd03e91a1fa2cabadbcbd"
+    },
+    "water": 1881,
+    "labelled": 259101,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_164336_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_164336_LabelHand.tif",
+      "sha256": "11688c3caa39195a2ec83857a80076b2bf48167d3332b8ab875b2901e6936e18"
+    }
+  },
+  {
+    "tile": "India_70352",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_70352_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_70352_S1Hand.tif",
+      "sha256": "c7d3bcab331bfd488341275a400d71206eb21dfffbac46f24230dc60668c08fb"
+    },
+    "water": 13188,
+    "labelled": 239229,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_70352_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_70352_LabelHand.tif",
+      "sha256": "eddb7c138a784ce7b65d6095afdb32f170f8ebb71e154cfffe3754a7a7855b03"
+    }
+  },
+  {
+    "tile": "India_833266",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_833266_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_833266_S1Hand.tif",
+      "sha256": "a32bbdb8fb4252a4a9b7939d919f2eadeb2ae20a3a88b77dbc30a916ca560ef3"
+    },
+    "water": 18262,
+    "labelled": 219674,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_833266_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_833266_LabelHand.tif",
+      "sha256": "ee39ecd7fc4e5233d4ac44ed62be9e287120f2c7eb9117213aa47506c4868b76"
+    }
+  },
+  {
+    "tile": "India_1068117",
+    "split": "valid",
+    "S1Hand": {
+      "path": "data/local/india-v3/valid/India_1068117_S1Hand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_1068117_S1Hand.tif",
+      "sha256": "7b33bc7b6ebd636f00717a5dd2f44212c832538d4f415c63650be2d8cf44719a"
+    },
+    "water": 47960,
+    "labelled": 229712,
+    "LabelHand": {
+      "path": "data/local/india-v3/valid/India_1068117_LabelHand.tif",
+      "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_1068117_LabelHand.tif",
+      "sha256": "db5284a5cd91eab5c70eb310350f4e77e861adef6d1daf26244fbfdd1b4c83e0"
+    }
+  }
+]

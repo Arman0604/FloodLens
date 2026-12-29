@@ -1,0 +1,15 @@
+{
+  "version": "assam-extension-v2",
+  "seed": 8142,
+  "extra_epochs": 32,
+  "validate_every": 4,
+  "lr": 0.001,
+  "final_lr": 0.00005,
+  "weight_decay": 0.01,
+  "parents": {
+    "assam-unet-8-v2": "assam-unet-8-v1",
+    "assam-unet-4-v2": "assam-unet-4-v1"
+  },
+  "selection": "Every four extra epochs maximise mean validation water IoU across four calibration areas and two radiometries. Use the earlier checkpoint on a tie.",
+  "thresholds": "0.05 to 0.95 in 0.05 steps per radiometry. Maximise equal-tile mean IoU, prefer the threshold nearest 0.50 on a tie."
+}

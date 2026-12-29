@@ -1,0 +1,160 @@
+[
+  {
+    "path": "data/raw/catalog.zip",
+    "bytes": 39794,
+    "sha256": "c602c6509e8ea1681dd03212ac75278784d078d8f3efdea9947db37cb8a3310c",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/catalog.zip",
+    "source_date": null,
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved",
+    "derived_from": "data/sources/catalog.zip"
+  },
+  {
+    "path": "data/raw/flood_train_data.csv",
+    "bytes": 102,
+    "sha256": "0972546d99bb030a226e6836056b53436154af53ea1343a0b9becd4e00dbe3f8",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/splits/flood_handlabeled/flood_train_data.csv",
+    "source_date": null,
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved",
+    "derived_from": "data/sources/flood_train_data.csv"
+  },
+  {
+    "path": "data/raw/flood_valid_data.csv",
+    "bytes": 53,
+    "sha256": "92a172f899ba621994090963beb76900472f634cbba020433303774c19fadd22",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/splits/flood_handlabeled/flood_valid_data.csv",
+    "source_date": null,
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved",
+    "derived_from": "data/sources/flood_valid_data.csv"
+  },
+  {
+    "path": "data/raw/Sen1Floods11_Metadata.geojson",
+    "bytes": 1164,
+    "sha256": "5a46526384d77e28dd520be442dd6f8b1e0b6bace9a2252f70f91cd9b27d6055",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/Sen1Floods11_Metadata.geojson",
+    "source_date": null,
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved",
+    "derived_from": "data/sources/Sen1Floods11_Metadata.geojson"
+  },
+  {
+    "path": "data/raw/flood_test_data.csv",
+    "bytes": 710,
+    "sha256": "a2538d291bd7f6e5fecf4642505a78ed03367620251fe1c44d1942ae1ca7e9db",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/splits/flood_handlabeled/flood_test_data.csv",
+    "source_date": null,
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved",
+    "derived_from": "data/sources/flood_test_data.csv"
+  },
+  {
+    "path": "data/raw/India_285297_S1Hand.tif",
+    "bytes": 1669481,
+    "sha256": "d720e440668b59affe70047b8e3694d04917abe10309c0a342ecdb000f14319f",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_285297_S1Hand.tif",
+    "source_date": "2016-08-12",
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_285297_LabelHand.tif",
+    "bytes": 15127,
+    "sha256": "ebe00d64a4615a44b55a14f6e2714a35258378d1b424cb3ba5f08a35132013f2",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_285297_LabelHand.tif",
+    "source_date": null,
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_285297_JRCWaterHand.tif",
+    "bytes": 835,
+    "sha256": "733be2054b8f7f71fc5fdd503b0561abfd0c99e5205950043a2514d29efe8f3c",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/JRCWaterHand/India_285297_JRCWaterHand.tif",
+    "source_date": null,
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_773682_S1Hand.tif",
+    "bytes": 1656875,
+    "sha256": "53e1bfc6af232f5a1cdb3893b0b6b06c4e70ca9b6e141740e1d27a6dd5efded0",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_773682_S1Hand.tif",
+    "source_date": "2016-08-12",
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_773682_LabelHand.tif",
+    "bytes": 13794,
+    "sha256": "7bda6cb39559654842eb35a4c4a2642ffb5e74b8ca00d60c3b52ce254286ee57",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_773682_LabelHand.tif",
+    "source_date": null,
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_773682_JRCWaterHand.tif",
+    "bytes": 981,
+    "sha256": "9eeaaaf222f9e3b6852021b9cc7b47d1bf04e01b3f37cfd8e0920e650d44c4c1",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/JRCWaterHand/India_773682_JRCWaterHand.tif",
+    "source_date": null,
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_1018317_S1Hand.tif",
+    "bytes": 1656795,
+    "sha256": "1a84fbcb7a0db45a5187ebd4acc052c9bf93ddad4a443425f173c01e00871300",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/S1Hand/India_1018317_S1Hand.tif",
+    "source_date": "2016-08-12",
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_1018317_LabelHand.tif",
+    "bytes": 5925,
+    "sha256": "f6e9adf73f782c7778c7ea911d6c8bc86300d9d9cafc139c5215cc3dfeb84a23",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/LabelHand/India_1018317_LabelHand.tif",
+    "source_date": null,
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_1018317_JRCWaterHand.tif",
+    "bytes": 3164,
+    "sha256": "f8bdd04dd3cfbdb6f2dadb25a5d93f93e2309b714f95211221c7f0c0f6ff66c0",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/HandLabeled/JRCWaterHand/India_1018317_JRCWaterHand.tif",
+    "source_date": null,
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_5575237_S1Weak.tif",
+    "bytes": 1671168,
+    "sha256": "803ffd7b07fbc1038033cf0b2e6c675446950035e31d885795b9f66da551ffc6",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S1Weak/India_5575237_S1Weak.tif",
+    "source_date": "2016-08-12",
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_627783_S1Weak.tif",
+    "bytes": 1669569,
+    "sha256": "0bbe835c7d2dfe2fbbf247b4998814687718d92b80b5d5d74cc03e9fbeb616d0",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S1Weak/India_627783_S1Weak.tif",
+    "source_date": "2016-08-12",
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_3227107_S1Weak.tif",
+    "bytes": 1673282,
+    "sha256": "95268cf59c754aa3ad7b63e08a18210dae92ec6ba92f7eae3121df6ecd268081",
+    "source": "https://storage.googleapis.com/sen1floods11/v1.1/data/flood_events/WeaklyLabeled/S1Weak/India_3227107_S1Weak.tif",
+    "source_date": "2016-08-12",
+    "rights": "Sen1Floods11 v1.1 - redistribution unresolved"
+  },
+  {
+    "path": "data/raw/India_Assam_JRC2015.tif",
+    "bytes": 116324,
+    "sha256": "b9a532f5da3a8394b964fe37c1c5a08877624fbf56386c951ce7033ab541b5fe",
+    "source": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/YearlyClassification/VER4-0/tiles/yearlyClassification2015/yearlyClassification2015-0000200000-0001080000.tif",
+    "source_date": "2015",
+    "rights": "EC JRC / Google, Copernicus",
+    "derived_from": "data/sources/yearlyClassification2015-0000200000-0001080000.tif"
+  },
+  {
+    "path": "data/raw/nagaon.osm",
+    "bytes": 6751873,
+    "sha256": "ab8c4354b5f917bd6de2784c0c832faa3d0bc177450bd4454bd5ea220a20b806",
+    "source": "https://api.openstreetmap.org/api/0.6/map?bbox=92.6650000,26.2624270,92.7693787,26.3600000",
+    "source_date": "2026-12-21",
+    "rights": "OpenStreetMap contributors, ODbL 1.0"
+  }
+]

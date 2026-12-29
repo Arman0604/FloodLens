@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "event": "India",
+  "s1_date": "2016-08-12",
+  "holdout": [
+    "India_900498",
+    "India_591317",
+    "India_747992",
+    "India_79637",
+    "India_952728",
+    "India_828067",
+    "India_570384",
+    "India_44475",
+    "India_80221",
+    "India_1018327",
+    "India_592446",
+    "India_772630",
+    "India_631692",
+    "India_399883"
+  ],
+  "mode": "metadata_only",
+  "scope": "published_spatial_test"
+}
