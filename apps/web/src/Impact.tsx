@@ -548,7 +548,7 @@ function Review({
           <GitFork size={15} aria-hidden="true" />
           <span>
             {!places.hospitals.length ? "No hospital found on the mapped road network. Road exposure and manual closures are still available." : network
-              ? `Hospital changes count the ${network.reachable_before.toLocaleString('en-IN')} road nodes with an initial route to the hospital. Uncertain roads stay open in this preview unless explicitly closed.`
+              ? `Hospital changes count the ${network.reachable_before.toLocaleString('en-IN')} road nodes${data.region !== 'full' ? ' inside ' + data.region_label : ''} with an initial route to the hospital. Uncertain roads stay open in this preview unless explicitly closed.`
               : (preview.error ?? 'Calculating hospital access…')}
           </span>
         </p>

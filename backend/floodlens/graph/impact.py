@@ -9,7 +9,7 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..db import connect, digest
-from ..radar.profile import InvalidScene
+from ..radar.profile import InvalidScene, Region, region_inside
 from .adapter import GRAPH, STUDY, Scenario, Snapshot, planner_snapshot
 from .exposure import DEFAULT_EXPOSURE, Impact, read_impact
 from .routing import Closures, View
@@ -57,7 +57,7 @@ class Proposal(BaseModel):
 
 
 def access_rows(
-    case: Scenario, additions: set[str], uncertain: set[str]
+    case: Scenario, additions: set[str], uncertain: set[str], *, region: Region = "full"
 ) -> tuple[list[Reach], NetworkAccess]:
     snap = case.snapshot
     chosen = set(case.closed.segments) | additions
@@ -71,6 +71,14 @@ def access_rows(
     targets = {h.node for h in snap.hospitals.values() if h.node}
     before, after = (view.reverse(targets) for view in views[:2])
     starts = before.keys() - targets
+    geo = snap.study.geography
+    if region != "full" and geo and snap.node_coords:
+        coords = snap.node_coords
+        starts = {
+            n
+            for n in starts
+            if n in coords and bool(region_inside(coords[n][0], coords[n][1], geo.bounds, region))
+        }
     network = NetworkAccess(
         reachable_before=len(starts),
         longer=sum(after[n] > before[n] for n in starts if n in after),
@@ -86,7 +94,7 @@ def access_rows(
             else [v.reverse([hospital.node]) for v in views]
         )
         for origin in snap.origins.values():
-            if not origin.node:
+            if not origin.node or (region != "full" and origin.region != region):
                 continue
             prior_m, inc, exc = [c[origin.node] / 1000 if origin.node in c else None for c in costs]
             rows.append(
@@ -121,7 +129,7 @@ def propose(case: Scenario, data: Impact, plan: Decision) -> Proposal:
         raise InvalidEdit("Only omit candidates or explicitly add exposed crossings.", "reviewed")
     requested = (available - set(plan.omit)) | set(plan.reviewed)
     additions = list(expand(case.net, {canonical(case.net, s) for s in requested}))
-    rows, network = access_rows(case, set(additions), unknown | review)
+    rows, network = access_rows(case, set(additions), unknown | review, region=data.region)
     value = Proposal(
         scene_id=data.scene_id,
         policy=data.policy,

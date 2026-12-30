@@ -739,6 +739,7 @@ export function Radar({ study }: { study: Study }) {
       body.append('region', region)
       body.append('graph_sha256', study.geography!.graph_sha256)
       const result = await read<Job>(url, { method: 'POST', body })
+      if (result.state === 'succeeded') setActiveScene(study.id, result.id)
       select(result.id)
     } catch (e) {
       fail(e instanceof Error ? e.message : 'Upload failed.')
@@ -750,6 +751,26 @@ export function Radar({ study }: { study: Study }) {
   const regions = inventory?.regions ?? []
   const legacySamples = inventory?.samples.filter((t) => !t.startsWith(prefix)) ?? []
   const fullSamples = inventory?.samples.filter((t) => t.startsWith(prefix)) ?? []
+  const activeRegionLabel = regions.find((r) => r.id === region)?.label ?? region
+
+  function switchRegion(next: Region) {
+    chooseRegion(next)
+    fail('')
+    if (!inventory) return
+    const targetDate = local ? sampleDate : date
+    const match = inventory.scenes.find(
+      ({ job: j, header: h }) =>
+        j.state === 'succeeded' &&
+        h.region === next &&
+        h.predictor === detector &&
+        h.acquired === targetDate &&
+        (local ? h.tile === sample : Boolean(ready) && h.sha256 === ready?.header.sha256),
+    )
+    if (match) {
+      setActiveScene(study.id, match.job.id)
+      select(match.job.id)
+    }
+  }
 
   return (
     <div className="radarPage">
@@ -778,10 +799,7 @@ export function Radar({ study }: { study: Study }) {
                 Analysis area
                 <select
                   value={region}
-                  onChange={(e) => {
-                    chooseRegion(e.target.value as Region)
-                    fail('')
-                  }}
+                  onChange={(e) => switchRegion(e.target.value as Region)}
                   disabled={busy || pending}
                 >
                   {regions.map((r) => (
@@ -884,6 +902,12 @@ export function Radar({ study }: { study: Study }) {
                   </p>
                 </details>
               )}
+              {ready && ready.region !== region && (
+                <p role="status">
+                  Active scene is <b>{ready.region_label}</b>. Click <b>Validate and run</b> to
+                  analyse <b>{activeRegionLabel}</b> and update Impact.
+                </p>
+              )}
               <button
                 className="primary"
                 disabled={
@@ -967,10 +991,7 @@ export function Radar({ study }: { study: Study }) {
           places={places}
           selectedRegion={region}
           onSelectRegion={(r) => {
-            if (!busy && !pending) {
-              chooseRegion(r)
-              fail('')
-            }
+            if (!busy && !pending) switchRegion(r)
           }}
         />
       </section>
