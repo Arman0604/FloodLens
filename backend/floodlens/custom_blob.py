@@ -80,22 +80,50 @@ def _validate_ref(ref: BlobFileRef, role: str) -> None:
         raise InvalidScene("format", f"Choose a .tif or .tiff file for {role}.", role)
 
 
-def _rewrite_profile_paths(folder: Path) -> dict[str, Any]:
-    profile_path = folder / "profile.json"
-    profile: dict[str, Any] = json.loads(profile_path.read_text(encoding="utf8"))
+def _rewrite_profile_dict(profile: dict[str, Any], folder: Path) -> dict[str, Any]:
     if isinstance(profile.get("radar"), dict) and profile["radar"].get("path"):
         profile["radar"]["path"] = (folder / Path(str(profile["radar"]["path"])).name).as_posix()
     for mask in profile.get("masks", []):
         if isinstance(mask, dict) and mask.get("path"):
             mask["path"] = (folder / Path(str(mask["path"])).name).as_posix()
+    return profile
+
+
+def _rewrite_profile_paths(folder: Path) -> dict[str, Any]:
+    profile_path = folder / "profile.json"
+    profile: dict[str, Any] = json.loads(profile_path.read_text(encoding="utf8"))
+    profile = _rewrite_profile_dict(profile, folder)
     profile_path.write_text(json.dumps(profile), encoding="utf8")
     return profile
 
 
-def _archive_folder(folder: Path) -> bytes:
-    buf = io.BytesIO()
-    skip = {"reference.tif", "mask.tif"}
-    with tarfile.open(fileobj=buf, mode="w:gz", compresslevel=3) as tar:
+def _seed_baseline(custom_id: str, custom_root: Path) -> None:
+    env = {
+        **os.environ,
+        "FLOODLENS_CUSTOM": custom_id,
+        "FLOODLENS_CUSTOM_ROOT": str(custom_root),
+        "FLOODLENS_EVENT": "custom",
+        "FLOODLENS_INLINE_WORKER": "1",
+        "PYTHONUTF8": "1",
+    }
+    proc = subprocess.run(
+        [sys.executable, "-m", "floodlens.custom_seed"],
+        cwd=ROOT / "backend" if (ROOT / "backend").is_dir() else ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout).strip().splitlines()[-1:] or [
+            "Unable to initialize the custom radar scene."
+        ]
+        raise RuntimeError(detail[0])
+
+
+def _archive_folder_to(folder: Path, target: Path) -> int:
+    skip = {"reference.tif", "mask.tif", "map.osm.gz", "place.json"}
+    with tarfile.open(target, mode="w:gz", compresslevel=3) as tar:
         for root, _, files in os.walk(folder):
             for fname in files:
                 fpath = Path(root) / fname
@@ -103,7 +131,14 @@ def _archive_folder(folder: Path) -> bytes:
                 if len(rel.parts) == 1 and fname in skip:
                     continue
                 tar.add(fpath, arcname=rel.as_posix(), recursive=False)
-    return buf.getvalue()
+    return target.stat().st_size
+
+
+def _archive_folder(folder: Path) -> bytes:
+    with TemporaryDirectory(prefix="floodlens-archive-") as tmp_dir:
+        target = Path(tmp_dir) / "state.tar.gz"
+        _archive_folder_to(folder, target)
+        return target.read_bytes()
 
 
 def _safe_extract(archive_bytes: bytes, dest: Path) -> None:
@@ -143,8 +178,8 @@ def _cleanup_uploads(urls: list[str]) -> None:
     for url in urls:
         try:
             blob.delete_blob(url)
-        except Exception:
-            pass
+        except Exception as exc:
+            logging.warning("Failed to delete temporary upload blob %s: %s", url, exc)
 
 
 def blob_status(request_headers: Mapping[str, str] | None = None) -> dict[str, bool]:
@@ -264,7 +299,7 @@ def _build_hosted_custom_inner(request: BlobStudyRequest) -> dict[str, Any]:
                     shutil.rmtree(final_dir, ignore_errors=True)
                 stage.rename(final_dir)
                 try:
-                    profile = _rewrite_profile_paths(final_dir)
+                    profile = _rewrite_profile_dict(profile, final_dir)
                     db = final_dir / "floodlens.sqlite3"
                     migrate(db)
                     with connect(db, write=True) as conn:
@@ -275,29 +310,14 @@ def _build_hosted_custom_inner(request: BlobStudyRequest) -> dict[str, Any]:
                     build_map(final_dir, profile, db)
                     (final_dir / "profile.json").write_text(json.dumps(profile), encoding="utf8")
 
-                    env = {
-                        **os.environ,
-                        "FLOODLENS_CUSTOM": custom_id,
-                        "FLOODLENS_CUSTOM_ROOT": str(custom_root),
-                        "FLOODLENS_EVENT": "custom",
-                        "FLOODLENS_INLINE_WORKER": "1",
-                        "PYTHONUTF8": "1",
-                    }
-                    proc = subprocess.run(
-                        [sys.executable, "-m", "floodlens.custom_seed"],
-                        cwd=ROOT / "backend" if (ROOT / "backend").is_dir() else ROOT,
-                        env=env,
-                        capture_output=True,
-                        text=True,
-                        timeout=180,
-                    )
-                    if proc.returncode != 0:
-                        detail = (proc.stderr or proc.stdout).strip().splitlines()[-1:] or [
-                            "Unable to initialize the custom radar scene."
-                        ]
-                        raise RuntimeError(detail[0])
+                    # Archive pre-seed state to disk so Blob stores one copy of radar.tif
+                    # and avoids holding the archive in RAM during baseline seeding.
+                    archive_path = Path(tmp_dir) / "state.tar.gz"
+                    _archive_folder_to(final_dir, archive_path)
+                    _seed_baseline(custom_id, custom_root)
 
-                    archive_bytes = _archive_folder(final_dir)
+                    archive_bytes = archive_path.read_bytes()
+                    archive_path.unlink(missing_ok=True)
                     blob.put_blob(
                         archive_key,
                         archive_bytes,
@@ -305,6 +325,7 @@ def _build_hosted_custom_inner(request: BlobStudyRequest) -> dict[str, Any]:
                         content_type="application/gzip",
                         allow_overwrite=True,
                     )
+                    del archive_bytes
                     meta = {
                         "id": custom_id,
                         "name": profile["name"],
@@ -378,8 +399,16 @@ def ensure_local_custom(
         with TemporaryDirectory(prefix="extract-", dir=custom_root) as tmp_dir:
             staged = Path(tmp_dir) / custom_id
             _safe_extract(archive, staged)
-            _rewrite_profile_paths(staged)
             if target.exists():
                 shutil.rmtree(target, ignore_errors=True)
             staged.rename(target)
+        try:
+            _rewrite_profile_paths(target)
+            with connect(target / "floodlens.sqlite3") as conn:
+                has_scene = conn.execute("SELECT 1 FROM scenes LIMIT 1").fetchone() is not None
+            if not has_scene:
+                _seed_baseline(custom_id, custom_root)
+        except BaseException:
+            shutil.rmtree(target, ignore_errors=True)
+            raise
         return target

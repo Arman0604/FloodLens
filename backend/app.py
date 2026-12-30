@@ -22,7 +22,7 @@ from starlette.routing import Mount
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 CUSTOM_ID_RE = re.compile(r"^custom-[a-f0-9]{16,32}$")
-MAX_ACTIVE_CUSTOM = 3
+MAX_ACTIVE_CUSTOM = 1
 
 
 def _link_or_copy(src: Path, dst: Path) -> None:
@@ -278,7 +278,7 @@ async def _ensure_custom_entry(
             )
             peer.start()
         client = httpx.AsyncClient(
-            base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=180
+            base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=280
         )
         try:
             await _wait_for_health(client, peer, custom_id)
@@ -310,6 +310,11 @@ async def custom_api(scope: Scope, receive: Receive, send: Send) -> None:
     custom_id = parts[0].decode("ascii", "ignore")
     if not CUSTOM_ID_RE.fullmatch(custom_id):
         await JSONResponse({"message": "Invalid custom study ID."}, 404)(scope, receive, send)
+        return
+    if scope["method"] == "POST" and parts[2].split(b"?", 1)[0] == f"session/{custom_id}".encode(
+        "ascii"
+    ):
+        await Response(status_code=204)(scope, receive, send)
         return
     req_headers = dict(Request(scope, receive).headers)
     try:

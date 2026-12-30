@@ -42,7 +42,7 @@ async function api<T>(path: string, signal?: AbortSignal, body?: object): Promis
   return fetchJsonWithRetry<T>(
     url + path,
     body ? { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } } : {},
-    { signal, retries: body ? 1 : 2, timeoutMs: 60000 },
+    { signal, retries: body ? 0 : 2, timeoutMs: body ? 280000 : 60000 },
   )
 }
 
