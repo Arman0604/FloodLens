@@ -1,5 +1,5 @@
 import { apiRoot } from './studyRouting'
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   CheckCircle2,
   ChevronDown,
@@ -18,7 +18,6 @@ import {
   Shuffle,
 } from 'lucide-react'
 import type { components } from './api'
-import { nearestDistance, useRoutingData } from './planner'
 import './disruptions.css'
 
 type Schema = components['schemas']
@@ -26,9 +25,21 @@ type Bundle = Schema['Bundle']
 type Parent = Schema['Summary']
 type Simulation = Schema['Simulation']
 
+function expectedVersions(studyVersion: string): string[] {
+  if (studyVersion.startsWith('custom-')) {
+    return ['custom-route-boundary-v3', 'custom-boundary-v1']
+  }
+  if (studyVersion === 'canning-v1') {
+    return ['canning-route-boundary-v3', 'canning-boundary-v1']
+  }
+  return ['nagaon-route-boundary-v3', 'nagaon-boundary-v1']
+}
+
 async function request<T>(path: string, body?: string, signal?: AbortSignal): Promise<T> {
+  const timeout = AbortSignal.timeout(60000)
+  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout
   const response = await fetch(apiRoot + '/' + path, {
-    signal,
+    signal: combined,
     ...(body === undefined
       ? {}
       : {
@@ -37,8 +48,24 @@ async function request<T>(path: string, body?: string, signal?: AbortSignal): Pr
           headers: { 'Content-Type': 'application/json' },
         }),
   })
+  const text = await response.text()
+  let parsed: unknown = null
+  if (text) {
+    try {
+      parsed = JSON.parse(text)
+    } catch {
+      parsed = null
+    }
+  }
   if (!response.ok) {
-    const msg = (await response.json()).message ?? 'Unable to load simulations.'
+    const obj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
+    const rawMsg =
+      typeof obj?.message === 'string'
+        ? obj.message
+        : typeof obj?.detail === 'string'
+          ? obj.detail
+          : ''
+    const msg = rawMsg || 'Unable to load simulations.'
     if (response.status === 404 && /no completed result for this scene/i.test(msg)) {
       throw new Error(
         'This radar scene expired after a server restart. Please re-run it in Radar and try again.',
@@ -46,7 +73,10 @@ async function request<T>(path: string, body?: string, signal?: AbortSignal): Pr
     }
     throw new Error(msg)
   }
-  return response.json()
+  if (parsed === null) {
+    throw new Error('Received an invalid response from the server.')
+  }
+  return parsed as T
 }
 
 function distance(m: number | null) {
@@ -57,80 +87,65 @@ function change(a: number | null, b: number | null) {
   if (a === b) return '—'
   if (b == null) return 'Lost path'
   if (a == null) return 'New path'
-  return '+' + (b - a).toLocaleString('en-IN', { maximumFractionDigits: 1 }) + ' m'
-}
-
-function liveAccess(id: string, digest: string) {
-  return async (signal: AbortSignal) => {
-    const query = new URLSearchParams({ planner: 'true', scenario_digest: digest })
-    const result = await request<Schema['Access']>(
-      'scenarios/' + encodeURIComponent(id) + '/access?' + query,
-      undefined,
-      signal,
-    )
-    if (result.version.scenario_digest !== digest || !result.scenario)
-      throw new Error('The selected road network changed. Reload this scene.')
-    return result.scenario
-  }
+  const delta = b - a
+  const rounded = Number(delta.toFixed(1))
+  if (rounded === 0) return '0 m'
+  return (rounded > 0 ? '+' : '') + delta.toLocaleString('en-IN', { maximumFractionDigits: 1 }) + ' m'
 }
 
 function AccessChanges({
-  id,
-  digest,
+  batch,
+  item,
   names,
-  scene,
   region,
   regionLabel,
   originRegions,
-  batch,
+  busy,
+  onOpenMap,
   onShowOnMap,
 }: {
-  id: string
-  digest: string
+  batch: Bundle
+  item: Simulation
   names: Record<string, string>
-  scene: string
   region: Schema['RegionInfo']['id']
   regionLabel: string
   originRegions: Record<string, string>
-  batch?: Bundle
+  busy: boolean
+  onOpenMap: (originId?: string) => void
   onShowOnMap?: () => void
 }) {
-  const state = useRoutingData(
-    id + digest,
-    useMemo(() => liveAccess(id, digest), [id, digest]),
-  )
-  if (state.error)
-    return (
-      <div role="alert">
-        {state.error}
-        <button onClick={state.retry}>Retry</button>
-      </div>
+  const originIds = [...new Set([...Object.keys(batch.baseline), ...Object.keys(item.access)])]
+  const rows = originIds
+    .filter(
+      (originId) => region === 'full' || !originRegions[originId] || originRegions[originId] === region,
     )
-  if (!state.value) return <p role="status">Calculating access…</p>
-  const rows = state.value.rows
-    .filter((r) => {
-      if (batch) return Object.prototype.hasOwnProperty.call(batch.baseline, r.origin)
-      return region === 'full' || originRegions[r.origin] === region
-    })
-    .map((r) => {
-      const before = batch ? batch.baseline[r.origin].distance_m : nearestDistance(r.baseline_m)
-      const now = nearestDistance(r.current_m)
-      return { id: r.origin, name: names[r.origin], before, now }
+    .map((originId) => {
+      const base = batch.baseline[originId]
+      const curr = item.access[originId]
+      return {
+        id: originId,
+        name: names[originId] ?? curr?.name ?? base?.name ?? originId,
+        before: base ? base.distance_m : null,
+        now: curr ? curr.distance_m : null,
+      }
     })
   const changed = rows.filter((r) => r.before !== r.now)
   const reachable = rows.filter((r) => r.now != null).length
-  const lost = changed.filter((r) => r.now == null)
+  const lost = changed.filter((r) => r.before != null && r.now == null)
+  const gained = changed.filter((r) => r.before == null && r.now != null)
+  const shorter = changed.filter((r) => r.before != null && r.now != null && r.now < r.before)
   const added = changed.reduce(
     (total, r) => total + (r.now != null && r.before != null ? r.now - r.before : 0),
     0,
   )
+  const totalExtra = Number(added.toFixed(1)) === 0 ? 0 : added
   const first = changed[0]?.id ?? rows[0]?.id
   return (
     <div className="disruptionDetails" aria-live="polite">
       <div className="disruptionHead">
         <h3>
           <Route size={17} aria-hidden="true" />
-          {batch ? 'Simulated Hospital Access' : 'Hospital access · Starting scenario'}
+          Simulated Hospital Access
           {region !== 'full' ? ' · ' + regionLabel : ''}
         </h3>
         <div className="disruptionActions">
@@ -139,9 +154,14 @@ function AccessChanges({
               <MapPin size={15} /> Show on map
             </button>
           )}
-          <a href={'#overview?scenario=' + id + '&scene=' + scene + '&origin=' + first}>
+          <button
+            type="button"
+            className="mapJumpBtn"
+            disabled={busy}
+            onClick={() => onOpenMap(first)}
+          >
             <MapPinned size={15} /> Open map
-          </a>
+          </button>
         </div>
       </div>
       <div className="disruptionMetrics">
@@ -165,20 +185,24 @@ function AccessChanges({
           <span className="disruptionMetricIcon"><Route size={19} aria-hidden="true" /></span>
           <div>
             <span>Total extra distance</span>
-            <b>{reachable ? distance(added) : 'No path'}</b>
+            <b>{reachable ? distance(totalExtra) : 'No path'}</b>
           </div>
         </div>
       </div>
       <p className="disruptionSummaryLine">
         <Info size={15} aria-hidden="true" />
         <span>
-          {lost.length
-            ? lost.length +
-              ' lost access.' +
-              (reachable ? ' Extra distance counts reachable routes only.' : '')
-            : changed.length
-              ? 'Longer routes from ' + changed.map((r) => r.name).join(', ') + '.'
-              : 'Hospital distances match the baseline.'}
+          {!rows.length
+            ? 'No mapped origins in this area.'
+            : lost.length
+              ? lost.length +
+                ' lost access.' +
+                (reachable ? ' Extra distance counts reachable routes only.' : '')
+              : gained.length || shorter.length
+                ? 'Changed routes from ' + changed.map((r) => r.name).join(', ') + '.'
+                : changed.length
+                  ? 'Longer routes from ' + changed.map((r) => r.name).join(', ') + '.'
+                  : 'Hospital distances match the baseline.'}
         </span>
       </p>
       <div className="impactScroll">
@@ -186,7 +210,7 @@ function AccessChanges({
           <thead>
             <tr>
               <th>Place</th>
-              <th>{batch ? 'Starting' : 'No closures'}</th>
+              <th>Starting</th>
               <th>Selected</th>
               <th>Change</th>
             </tr>
@@ -220,7 +244,7 @@ function Comparison({
 }: {
   batch: Bundle
   item: Simulation
-  edit: () => void
+  edit: (originId?: string) => void
   busy: boolean
   names: Record<string, string>
   region: Schema['RegionInfo']['id']
@@ -231,14 +255,14 @@ function Comparison({
   return (
     <div className="disruptionDetails">
       <AccessChanges
-        id={item.scenario_id}
-        digest={item.scenario_digest}
+        batch={batch}
+        item={item}
         names={names}
-        scene={batch.run_id}
         region={region}
         regionLabel={regionLabel}
         originRegions={originRegions}
-        batch={batch}
+        busy={busy}
+        onOpenMap={edit}
         onShowOnMap={onShowOnMap}
       />
       {item.reopenings.some((r) => r.gain > 0) && (
@@ -254,7 +278,7 @@ function Comparison({
             ))}
         </>
       )}
-      <button className="primary" disabled={busy} onClick={edit}>
+      <button type="button" className="primary" disabled={busy} onClick={() => edit()}>
         <GitBranch size={16} /> Edit a new copy
       </button>
     </div>
@@ -312,48 +336,110 @@ export function Disruptions({
 
   function generate() {
     const data = new FormData(form.current!)
+    const seed = Number(data.get('seed'))
+    const radius_m = Number(data.get('radius'))
+    const limit = Number(data.get('limit'))
+    if (!Number.isInteger(radius_m) || radius_m < 1 || radius_m > 500) {
+      fail('Radius must be a whole number between 1 and 500 m.')
+      return
+    }
+    if (!Number.isInteger(seed) || seed < 0 || seed > 2147483647) {
+      fail('Random seed must be a whole number between 0 and 2147483647.')
+      return
+    }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 20) {
+      fail('Maximum scenarios must be a whole number between 1 and 20.')
+      return
+    }
     const plan: Schema['Generate'] = {
       parent_id: parent.id,
       parent_digest: parent.scenario_digest,
       graph_sha256: parent.graph_sha256,
-      seed: Number(data.get('seed')),
-      radius_m: Number(data.get('radius')),
-      limit: Number(data.get('limit')),
+      seed,
+      radius_m,
+      limit,
     }
     void run('Generating scenarios…', () =>
       request(root + '/generate?planner=true', JSON.stringify(plan)),
     )
   }
 
+  function exportBatch() {
+    if (!batch) return
+    const blob = new Blob([JSON.stringify(batch, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = batch.version.split('-')[0] + '-' + batch.checksum.slice(0, 8) + '.json'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
   function replay(f: File) {
     void run('Checking the bundle and replaying…', async () => {
       if (f.size > 8 * 1024 * 1024) throw new Error('Choose a replay JSON file under 8 MB.')
       const raw = await f.text()
-      const data = JSON.parse(raw)
-      if (data?.version !== 'nagaon-route-boundary-v3' && data?.version !== 'canning-route-boundary-v3' && data?.version !== 'custom-route-boundary-v3')
+      let parsed: unknown
+      try {
+        parsed = JSON.parse(raw)
+      } catch {
+        throw new Error('The selected file is not valid JSON.')
+      }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         throw new Error('Choose a disruption bundle for this study.')
-      if (data?.parameters?.parent_id !== parent.id) {
+      }
+      const data = parsed as Record<string, unknown>
+      if (
+        data.study_version !== parent.study_version ||
+        typeof data.version !== 'string' ||
+        !expectedVersions(parent.study_version).includes(data.version)
+      ) {
+        throw new Error('Choose a disruption bundle for this study.')
+      }
+      const params =
+        data.parameters && typeof data.parameters === 'object'
+          ? (data.parameters as Record<string, unknown>)
+          : null
+      if (!params || params.parent_id !== parent.id) {
         throw new Error('Select the original starting scenario before replaying this bundle.')
+      }
+      if (
+        params.graph_sha256 !== parent.graph_sha256 ||
+        params.parent_digest !== parent.scenario_digest
+      ) {
+        throw new Error('The road network or starting scenario changed since this bundle was exported.')
       }
       return request('disruptions/replay?scene_id=' + encodeURIComponent(scene), raw)
     })
   }
 
-  function edit() {
-    if (!item) return
+  function edit(originId?: string) {
+    if (!batch || !item) return
     void run('Saving a copy…', async () => {
+      const regionTag = region === 'full' ? 'Full' : region.toUpperCase()
+      const closedUnits = [...new Set([...batch.pre_existing, ...item.selected])]
       const copy = await request<Parent>(
         'scenarios',
         JSON.stringify({
           study_version: parent.study_version,
           graph_sha256: parent.graph_sha256,
-          parent_id: item.scenario_id,
-          parent_digest: item.scenario_digest,
-          action: 'save',
-          label: 'Manual copy · ' + item.scenario_id.slice(0, 10),
+          parent_id: parent.id,
+          parent_digest: parent.scenario_digest,
+          action: 'snapshot',
+          closed_units: closedUnits,
+          label:
+            'Disruption · ' +
+            regionTag +
+            ' · ' +
+            item.selected.length +
+            (item.selected.length === 1 ? ' road' : ' roads'),
         }),
       )
-      location.hash = 'overview?scenario=' + copy.id + '&scene=' + scene
+      const query = new URLSearchParams({ scenario: copy.id, scene })
+      if (originId) query.set('origin', originId)
+      location.hash = 'overview?' + query.toString()
       return undefined
     })
   }
@@ -444,16 +530,13 @@ export function Disruptions({
                 e.target.value = ''
               }}
             />
-            <button disabled={!!busy} onClick={() => file.current?.click()}>
+            <button type="button" disabled={!!busy} onClick={() => file.current?.click()}>
               <FileJson size={15} /> Replay JSON
             </button>
             {batch && (
-              <a
-                href={apiRoot + '/disruptions/' + batch.checksum}
-                download={batch.version.split('-')[0] + '-' + batch.checksum.slice(0, 8) + '.json'}
-              >
+              <button type="button" onClick={exportBatch}>
                 <Download size={15} /> Export JSON
-              </a>
+              </button>
             )}
           </div>
           {busy && <p role="status">{busy}</p>}
@@ -489,8 +572,14 @@ export function Disruptions({
                     <div className="disruptionList">
                       {batch.scenarios.map((c, i) => {
                         const hitNames = Object.entries(c.access)
-                          .filter(([id, a]) => a.distance_m !== batch.baseline[id].distance_m)
-                          .map(([, a]) => a.name)
+                          .filter(([id, a]) => {
+                            const base = batch.baseline[id]
+                            return (
+                              (region === 'full' || !originRegions[id] || originRegions[id] === region) &&
+                              (!base || a.distance_m !== base.distance_m)
+                            )
+                          })
+                          .map(([id, a]) => names[id] ?? a.name)
                           .join(', ')
                         return (
                           <button
