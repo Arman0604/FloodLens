@@ -6,21 +6,22 @@ RUN apt-get update \
 
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 
-WORKDIR /app
+WORKDIR /app/backend
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --extra ml --no-install-project
 
 COPY app.py seed_vercel.py ./
 COPY floodlens ./floodlens
-COPY manifests ./manifests
-COPY data ./data
+COPY manifests /app/manifests
+COPY data /app/data
 
-ENV PATH="/app/.venv/bin:$PATH" \
+ENV PATH="/app/backend/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     FLOODLENS_SEED_DIR="/app/seed" \
     FLOODLENS_DB="/tmp/floodlens/floodlens.sqlite3" \
     FLOODLENS_INLINE_WORKER="1"
 
+# Pre-build both public networks, default 2016/2020 radar scenes, and Impact measurements.
 RUN python seed_vercel.py
 
 EXPOSE 80
