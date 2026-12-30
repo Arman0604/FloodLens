@@ -4,8 +4,20 @@ export function studyRouting(page: URL, onBengalPort = page.searchParams.get('ev
   const event = page.searchParams.get('event')
   const local = page.protocol === 'http:' && !!page.port &&
     ['localhost', '127.0.0.1', '[::1]'].includes(page.hostname)
-  const expected = event === 'bengal' ? 'canning-v1' : event === 'assam' ? 'nagaon-v1' : ''
-  const api = !local && event === 'bengal' ? '/api/bengal/v1' : '/api/v1'
+  const hostedCustom = !local && !!event && /^custom-[a-f0-9]{16,32}$/.test(event)
+  const expected =
+    hostedCustom
+      ? event!
+      : event === 'bengal'
+        ? 'canning-v1'
+        : event === 'assam'
+          ? 'nagaon-v1'
+          : ''
+  const api = hostedCustom
+    ? '/api/custom/' + event + '/v1'
+    : !local && event === 'bengal'
+      ? '/api/bengal/v1'
+      : '/api/v1'
   const home = new URL('/', page)
   if (local) {
     const customPort = Number(page.searchParams.get('home'))

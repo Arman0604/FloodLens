@@ -82,6 +82,7 @@ export function ManualScenario({
   scene,
   parent,
   data,
+  hasHospital,
   names,
   originRegions,
   groupMembers,
@@ -91,6 +92,7 @@ export function ManualScenario({
   scene: string
   parent: Parent
   data: Impact
+  hasHospital: boolean
   names: Record<string, string>
   originRegions: Record<string, string>
   groupMembers: Record<string, readonly string[]>
@@ -197,7 +199,6 @@ export function ManualScenario({
     !closedInParent.has(inspectedRoad) &&
     !selectedUnitSet.has(unitFor(inspectedRoad))
 
-  const hasHospital = data.facilities.length > 0
   const parentAccessKey = !hasHospital || !isOpen ? '' : parent.id + '|' + parent.scenario_digest + '|base'
   const parentAccess = useRoutingData(
     parentAccessKey,

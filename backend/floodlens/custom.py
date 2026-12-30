@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, UploadFile
 
+from .custom_blob import BlobStudyRequest, build_hosted_custom
 from .custom_inputs import validate
 from .custom_map import build_map
 from .db import ROOT, connect, migrate
@@ -112,6 +113,11 @@ def create(
     except BaseException:
         workspace.cleanup()
         raise
+
+
+@router.post("/blob")
+def create_from_blob(request: BlobStudyRequest) -> dict[str, Any]:
+    return build_hosted_custom(request)
 
 
 @router.get("/{key}")

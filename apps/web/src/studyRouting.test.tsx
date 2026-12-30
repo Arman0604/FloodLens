@@ -30,6 +30,14 @@ it('retains adjacent local demo ports and a custom session return port', () => {
   expect(studyRouting(new URL('http://127.0.0.1:51515/?home=8010')).home.port).toBe('8010')
 })
 
+it('routes hosted custom studies through the single-origin custom API prefix', () => {
+  const custom = studyRouting(new URL('https://floodlens-beryl.vercel.app/?event=custom-0123456789abcdef01234567#overview'))
+  expect(custom.expected).toBe('custom-0123456789abcdef01234567')
+  expect(custom.api).toBe('/api/custom/custom-0123456789abcdef01234567/v1')
+  expect(custom.studyLink('assam')).toBe('https://floodlens-beryl.vercel.app/?event=assam#overview')
+  expect(custom.home.href).toBe('https://floodlens-beryl.vercel.app/')
+})
+
 it('rejects a mismatched response instead of reviving a cached Assam study', async () => {
   localStorage.setItem('floodlens.study', 'nagaon-v1')
   const fetch = vi.fn(async () => Response.json([

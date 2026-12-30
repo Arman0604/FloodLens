@@ -7,6 +7,9 @@
         { "source": "/(.*)", "destination": "/index.html" }
       ]
     },
+    "upload": {
+      "root": "apps/upload"
+    },
     "backend": {
       "root": "backend",
       "runtime": "container",
@@ -14,6 +17,7 @@
     }
   },
   "rewrites": [
+    { "source": "/api/blob-upload", "destination": { "service": "upload" } },
     { "source": "/api/(.*)", "destination": { "service": "backend" } },
     { "source": "/(.*)", "destination": { "service": "frontend" } }
   ]

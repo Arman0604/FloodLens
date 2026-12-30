@@ -947,6 +947,7 @@ function SceneImpact({
             scene={data.scene_id}
             parent={parent}
             data={data}
+            hasHospital={places.hospitals.length > 0}
             names={names}
             originRegions={Object.fromEntries(
               places.origins.map((o) => [o.id, o.region ?? 'full']),

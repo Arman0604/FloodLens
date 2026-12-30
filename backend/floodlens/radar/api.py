@@ -156,14 +156,21 @@ def _scene_lock(db: Path, scene_id: str) -> threading.Lock:
 
 
 def _catalog_spec_for_id(scene_id: str) -> tuple[str, date, str, Region] | None:
-    if os.environ.get("FLOODLENS_INLINE_WORKER") != "1" or CUSTOM:
+    if os.environ.get("FLOODLENS_INLINE_WORKER") != "1":
         return None
     detectors = [d.id for d in catalog() if d.available]
     for sample in TILES:
-        raw_path = RAW / ("phase51" if sample in RTC else "") / sample_name(sample)
-        if not raw_path.is_file():
-            continue
-        acquired = date.fromisoformat(RTC[sample]["source_date"] if sample in RTC else PLAN["s1_date"])
+        if not CUSTOM:
+            raw_path = RAW / ("phase51" if sample in RTC else "") / sample_name(sample)
+            if not raw_path.is_file():
+                continue
+        acquired = date.fromisoformat(
+            str(CUSTOM["date"])
+            if CUSTOM
+            else RTC[sample]["source_date"]
+            if sample in RTC
+            else PLAN["s1_date"]
+        )
         for predictor in detectors:
             for reg in _HOSTED_REGIONS:
                 if deterministic_id(STUDY_ID, sample, acquired, predictor, reg) == scene_id:
@@ -301,7 +308,7 @@ def router(db: Path) -> APIRouter:
             return _finish_inline(db, store(db, study, version, radar.file, acquired, predictor, region))
         if not sample or sample not in TILES:
             raise InvalidScene("unknown_tile", "Choose a listed radar tile.", "sample")
-        if os.environ.get("FLOODLENS_INLINE_WORKER") == "1" and not CUSTOM:
+        if os.environ.get("FLOODLENS_INLINE_WORKER") == "1":
             sid = deterministic_id(study.id, sample, acquired, predictor, region)
             with _scene_lock(db, sid):
                 found = _existing_job(db, sid, version)

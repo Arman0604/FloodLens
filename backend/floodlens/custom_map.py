@@ -19,13 +19,25 @@ from .prepare import checksum, prepare
 from .radar.profile import Region, region_inside
 
 
-def download(url: str, cap: int) -> bytes:
-    req = Request(url, headers={"User-Agent": "FloodLens-local/1.0 (educational flood mapping)"})
-    with urlopen(req, timeout=105) as response:
-        data = response.read(cap + 1)
-        if len(data) > cap:
-            raise ValueError("Map data exceeds the local limit. Use a smaller radar crop.")
-        return bytes(data)
+def download(url: str, cap: int, retries: int = 2) -> bytes:
+    last_error: Exception | None = None
+    for attempt in range(retries + 1):
+        req = Request(url, headers={"User-Agent": "FloodLens-local/1.0 (educational flood mapping)"})
+        try:
+            with urlopen(req, timeout=105) as response:
+                data = response.read(cap + 1)
+                if len(data) > cap:
+                    raise ValueError("Map data exceeds the local limit. Use a smaller radar crop.")
+                return bytes(data)
+        except ValueError:
+            raise
+        except Exception as exc:
+            last_error = exc
+            if attempt < retries:
+                import time
+
+                time.sleep(1.5 * (attempt + 1))
+    raise ValueError(f"OpenStreetMap service did not respond ({last_error}). Please retry.")
 
 
 def geography(bounds: list[float], folder: Path) -> tuple[str, str, Path, str]:
@@ -71,11 +83,28 @@ def geography(bounds: list[float], folder: Path) -> tuple[str, str, Path, str]:
             "way[landuse];way[building];node[place];nwr[amenity=hospital];nwr[healthcare=hospital];"
             ");(._;>>;);out body;"
         )
-        data = download(
-            "https://overpass-api.de/api/interpreter?" + urlencode(dict(data=query)), 64000000
-        )
-        if b"<remark" in data or b"</osm>" not in data:
-            raise ValueError("OpenStreetMap returned incomplete data. Retry or use a smaller crop.")
+        encoded = urlencode(dict(data=query))
+        data: bytes | None = None
+        last_exc: Exception | None = None
+        for mirror in (
+            "https://overpass-api.de/api/interpreter?",
+            "https://overpass.kumi.systems/api/interpreter?",
+        ):
+            try:
+                candidate = download(mirror + encoded, 64000000, retries=1)
+                if b"<remark" in candidate or b"</osm>" not in candidate:
+                    raise ValueError(
+                        "OpenStreetMap returned incomplete data. Retry or use a smaller crop."
+                    )
+                data = candidate
+                break
+            except Exception as exc:
+                last_exc = exc
+        if data is None:
+            raise ValueError(
+                str(last_exc)
+                or "OpenStreetMap returned incomplete data. Retry or use a smaller crop."
+            )
         osm.write_bytes(gzip.compress(data, compresslevel=3))
     with gzip.open(osm) as f:
         meta = next((x for _, x in XML.iterparse(f) if x.tag == "meta"), None)
