@@ -57,11 +57,30 @@ const shortRegion: Record<Schema['RegionInfo']['id'], string> = {
 
 async function api<T>(path: string, signal: AbortSignal, body?: string): Promise<T> {
   const reply = await fetch(apiRoot + '/' + path, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(90000)]),
     ...(body && { method: 'POST', body, headers: { 'Content-Type': 'application/json' } }),
   })
-  if (!reply.ok) throw new Error((await reply.json()).message ?? 'Unable to load impact data.')
-  return reply.json()
+  const text = await reply.text()
+  let parsed: unknown = null
+  if (text) {
+    try {
+      parsed = JSON.parse(text)
+    } catch {
+      parsed = null
+    }
+  }
+  if (!reply.ok) {
+    const obj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
+    const rawMsg =
+      typeof obj?.message === 'string'
+        ? obj.message
+        : typeof obj?.detail === 'string'
+          ? obj.detail
+          : ''
+    throw new Error(rawMsg || 'Unable to load impact data.')
+  }
+  if (parsed === null) throw new Error('Received an invalid response from the server.')
+  return parsed as T
 }
 
 function useData<T>(path: string, body?: string) {
@@ -682,6 +701,7 @@ function SceneImpact({
   places,
   names,
   groupMembers,
+  onMissingScene,
 }: {
   study: Study
   scene: Scene
@@ -689,17 +709,23 @@ function SceneImpact({
   places: { origins: Endpoint[]; hospitals: Endpoint[] }
   names: Record<string, string>
   groupMembers: Record<string, readonly string[]>
+  onMissingScene: (missing: Scene) => boolean
 }) {
   const [pct, setPct] = useState<Threshold>(20)
   const [parentId, pick] = useState('open')
   const [selectedState, setSelectedState] = useState({ scope: '', id: '' })
   const [disruptionState, setDisruptionState] = useState<DisruptionSelection | null>(null)
-  const parent = parents.find((p) => p.id === parentId)!
+  const parent = parents.find((p) => p.id === parentId) ?? parents[0]
   const root = scenePath(scene)
   const path = root + '/impact?exposure_pct=' + pct
   const evidence = useData<Impact>(path)
   const report = useData<Schema['Report']>(root)
   const data = evidence.value
+  useEffect(() => {
+    if (evidence.error && /no completed result for this scene/i.test(evidence.error)) {
+      onMissingScene(scene)
+    }
+  }, [evidence.error, onMissingScene, scene])
   const disruptionScope = data ? data.scene_id + '|' + parentId : ''
   const selectScope = disruptionScope ? disruptionScope + '|' + pct : ''
   const selected = selectedState.scope === selectScope ? selectedState.id : ''
@@ -779,13 +805,18 @@ function SceneImpact({
             <br />
             {report.value
               ? `${report.value.region_label} · ${report.value.model_id}`
-              : 'Loading detector…'}
-            {report.value && (
+              : `${regionText[scene.header.region]} · ${scene.header.predictor}`}
+            {report.value ? (
               <>
                 <br />
                 Radar coverage {percent(report.value.radar_cells / report.value.study_cells)}
               </>
-            )}
+            ) : report.error ? (
+              <>
+                <br />
+                {report.error}
+              </>
+            ) : null}
           </div>
         </div>
       </div>
@@ -832,7 +863,20 @@ function SceneImpact({
       ) : (
         <p role="status">
           {evidence.error ?? 'Measuring road exposure…'}
-          {evidence.error && <button onClick={evidence.retry}>Retry</button>}
+          {evidence.error && (
+            <>
+              {' '}
+              <button
+                type="button"
+                onClick={() => {
+                  evidence.retry()
+                  report.retry()
+                }}
+              >
+                Retry
+              </button>
+            </>
+          )}
         </p>
       )}
     </>
@@ -849,6 +893,7 @@ const regionText: Record<Schema['RegionInfo']['id'], string> = {
 
 export function ImpactPage({ study, initial }: { study: Study; initial: string | null }) {
   const [, syncTick] = useState(0)
+  const [failedIds, setFailedIds] = useState<string[]>([])
   useEffect(() => {
     const bump = () => syncTick((n) => n + 1)
     window.addEventListener('floodlens:scene', bump)
@@ -860,8 +905,45 @@ export function ImpactPage({ study, initial }: { study: Study; initial: string |
   }, [])
   const scenes = useData<Schema['Inventory']>('studies/' + study.id + '/scenes')
   const catalog = useData<Schema['Catalog']>('scenarios?study_id=' + study.id)
-  const completed = useMemo(() => scenes.value ? eventInventory(scenes.value).scenes.filter((s) => s.job.state === 'succeeded') : [], [scenes.value])
-  const scene = resolveActiveScene(study.id, completed, initial)
+  const completed = useMemo(
+    () =>
+      scenes.value
+        ? eventInventory(scenes.value).scenes.filter((s) => s.job.state === 'succeeded')
+        : [],
+    [scenes.value],
+  )
+  const available = useMemo(
+    () => completed.filter((s) => !failedIds.includes(s.job.id)),
+    [completed, failedIds],
+  )
+  const scene = resolveActiveScene(study.id, available.length ? available : completed, initial)
+  const recoverScene = useCallback(
+    (missing: Scene) => {
+      if (failedIds.includes(missing.job.id)) return false
+      const nextFailed = [...failedIds, missing.job.id]
+      const candidates = completed.filter((s) => !nextFailed.includes(s.job.id))
+      const replacement =
+        candidates.find(
+          (s) =>
+            s.header.region === missing.header.region &&
+            s.header.acquired === missing.header.acquired &&
+            s.header.predictor === missing.header.predictor &&
+            s.header.tile === missing.header.tile,
+        ) ??
+        candidates.find(
+          (s) =>
+            s.header.region === missing.header.region &&
+            s.header.acquired === missing.header.acquired,
+        ) ??
+        candidates.find((s) => s.header.region === missing.header.region)
+      setFailedIds(nextFailed)
+      if (!replacement) return false
+      window.location.hash = 'impact?scene=' + replacement.job.id
+      setActiveScene(study.id, replacement.job.id, replacement.header)
+      return true
+    },
+    [completed, failedIds, study.id],
+  )
   const parents = catalog.value?.scenarios.filter((p) => !p.run_id && !p.created_at)
   const error = scenes.error || catalog.error
   return (
@@ -937,6 +1019,7 @@ export function ImpactPage({ study, initial }: { study: Study; initial: string |
           places={{ origins: catalog.value!.origins, hospitals: catalog.value!.hospitals }}
           names={Object.fromEntries(catalog.value!.origins.map((o) => [o.id, o.name]))}
           groupMembers={catalog.value!.group_members}
+          onMissingScene={recoverScene}
         />
       ) : (
         <p>

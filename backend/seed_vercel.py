@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import os
 import subprocess
 import sys
@@ -11,11 +10,6 @@ from pathlib import Path
 from typing import Literal
 
 Region = Literal["full", "nw", "ne", "sw", "se"]
-
-
-def deterministic_id(study_id: str, sample: str, acquired: date, predictor: str, region: str) -> str:
-    raw = f"vercel-seed-v1|{study_id}|{sample}|{acquired.isoformat()}|{predictor}|{region}"
-    return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
 
 def seed_one(event: str) -> None:
@@ -39,7 +33,7 @@ def seed_one(event: str) -> None:
     from floodlens.graph.exposure import read_impact
     from floodlens.jobs import work_once
     from floodlens.prepare import DEFAULT_PLAN, prepare
-    from floodlens.radar.api import store, study_for
+    from floodlens.radar.api import deterministic_id, store, study_for
     from floodlens.radar.profile import approved, sample_name
 
     migrate(db)

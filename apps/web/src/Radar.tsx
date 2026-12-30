@@ -61,9 +61,30 @@ const legend = [
 ]
 
 async function read<T>(url: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(url, options)
-  if (!res.ok) throw new Error((await res.json()).message ?? 'Unable to read this scene.')
-  return res.json()
+  const timeout = AbortSignal.timeout(90000)
+  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout
+  const res = await fetch(url, { ...options, signal })
+  const text = await res.text()
+  let parsed: unknown = null
+  if (text) {
+    try {
+      parsed = JSON.parse(text)
+    } catch {
+      parsed = null
+    }
+  }
+  if (!res.ok) {
+    const obj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
+    const rawMsg =
+      typeof obj?.message === 'string'
+        ? obj.message
+        : typeof obj?.detail === 'string'
+          ? obj.detail
+          : ''
+    throw new Error(rawMsg || 'Unable to read this scene.')
+  }
+  if (parsed === null) throw new Error('Received an invalid response from the server.')
+  return parsed as T
 }
 
 function toLatLngBounds(bounds: [number, number, number, number]) {
@@ -339,11 +360,13 @@ function RadarTopMetrics({
   report,
   impact,
   impactError,
+  onRetryImpact,
 }: {
   studyId: string
   report: Report
   impact?: Impact
   impactError: string
+  onRetryImpact: () => void
 }) {
   const coveragePct = percent(report.radar_cells / report.study_cells)
   return (
@@ -396,7 +419,12 @@ function RadarTopMetrics({
       </div>
 
       {impactError ? (
-        <p role="alert">{impactError}</p>
+        <p role="alert">
+          {impactError}{' '}
+          <button type="button" onClick={onRetryImpact}>
+            Retry
+          </button>
+        </p>
       ) : !impact ? (
         <div className="radarMeasureRow radarMeasurePending" role="status">
           Measuring road exposure for {report.region_label}…
@@ -625,6 +653,7 @@ export function Radar({ study }: { study: Study }) {
   const [report, setReport] = useState<Report>()
   const [impact, setImpact] = useState<Impact>()
   const [impactError, setImpactError] = useState('')
+  const [impactRetry, setImpactRetry] = useState(0)
   const [error, fail] = useState('')
   const [busy, setBusy] = useState(false)
   const [retry, refresh] = useState(0)
@@ -645,7 +674,7 @@ export function Radar({ study }: { study: Study }) {
           setImpactError(e instanceof Error ? e.message : 'Unable to measure road impact.')
       })
     return () => abort.abort()
-  }, [ready])
+  }, [ready, impactRetry])
   useEffect(() => {
     const abort = new AbortController()
     read<Schema['Catalog']>(apiRoot + '/scenarios?study_id=' + encodeURIComponent(study.id), {
@@ -695,18 +724,25 @@ export function Radar({ study }: { study: Study }) {
           }
           return
         }
-        if (active?.job.state === 'succeeded') {
+        const selectedEntry = info.scenes.find((s) => s.job.id === selected)
+        if (selectedEntry?.job.state === 'failed') return
+        if (selectedEntry?.job.state === 'queued' || selectedEntry?.job.state === 'running') {
+          timer = window.setTimeout(load, 850)
+          return
+        }
+        if (selectedEntry?.job.state === 'succeeded' || (!selectedEntry && info.scenes.length > 0)) {
           const result = await read<Report>(apiRoot + '/scenes/' + selected, { signal: abort.signal })
           if (result.scene_id !== selected || result.graph_sha256 !== study.geography?.graph_sha256)
             throw new Error('Scene version mismatch.')
           if (!abort.signal.aborted) {
             setActiveScene(study.id, result.scene_id, result.header)
-            setReport(prev => prev?.scene_id === result.scene_id ? prev : result)
-            if (study.id.startsWith('custom-') && info.scenes.some(s => ['queued','running'].includes(s.job.state)))
+            setReport((prev) => (prev?.scene_id === result.scene_id ? prev : result))
+            if (
+              study.id.startsWith('custom-') &&
+              info.scenes.some((s) => ['queued', 'running'].includes(s.job.state))
+            )
               timer = window.setTimeout(load, 4500)
           }
-        } else if (active?.job.state === 'queued' || active?.job.state === 'running') {
-          timer = window.setTimeout(load, 850)
         }
       } catch (e) {
         if (!abort.signal.aborted) fail(e instanceof Error ? e.message : 'Could not load scenes.')
@@ -746,6 +782,7 @@ export function Radar({ study }: { study: Study }) {
         })
       }
       select(result.id)
+      refresh((i) => i + 1)
     } catch (e) {
       fail(e instanceof Error ? e.message : 'Upload failed.')
     } finally {
@@ -758,18 +795,22 @@ export function Radar({ study }: { study: Study }) {
   const fullSamples = inventory?.samples.filter((t) => t.startsWith(prefix)) ?? []
   const activeRegionLabel = regions.find((r) => r.id === region)?.label ?? region
 
+  function matchingScenes(nextRegion: Region, nextSample: string, nextDate: string) {
+    if (!inventory) return []
+    const isLocal = Boolean(nextSample)
+    return inventory.scenes.filter(
+      ({ job: j, header: h }) =>
+        j.state === 'succeeded' &&
+        h.region === nextRegion &&
+        h.acquired === nextDate &&
+        (isLocal ? h.tile === nextSample : Boolean(ready) && h.sha256 === ready?.header.sha256),
+    )
+  }
+
   function switchRegion(next: Region) {
     chooseRegion(next)
     fail('')
-    if (!inventory) return
-    const targetDate = local ? sampleDate : date
-    const inRegion = inventory.scenes.filter(
-      ({ job: j, header: h }) =>
-        j.state === 'succeeded' &&
-        h.region === next &&
-        h.acquired === targetDate &&
-        (local ? h.tile === sample : Boolean(ready) && h.sha256 === ready?.header.sha256),
-    )
+    const inRegion = matchingScenes(next, sample, local ? sampleDate : date)
     const match =
       inRegion.find((s) => s.header.predictor === detector) ??
       inRegion.find((s) => s.header.predictor === 'assam-unet-4-v1') ??
@@ -780,6 +821,43 @@ export function Radar({ study }: { study: Study }) {
       select(match.job.id)
     }
   }
+
+  function switchDetector(next: string) {
+    chooseDetector(next)
+    fail('')
+    const match = matchingScenes(region, sample, local ? sampleDate : date).find(
+      (s) => s.header.predictor === next,
+    )
+    if (match) {
+      setActiveScene(study.id, match.job.id, match.header)
+      select(match.job.id)
+    }
+  }
+
+  function switchSample(next: string) {
+    pick(next)
+    fail('')
+    setFile(undefined)
+    if (!next || !inventory) return
+    const nextDate = inventory.sample_dates[next] ?? inventory.acquired
+    const candidates = matchingScenes(region, next, nextDate)
+    const match =
+      candidates.find((s) => s.header.predictor === detector) ??
+      candidates.find((s) => s.header.predictor === 'assam-unet-4-v1') ??
+      candidates[0]
+    if (match) {
+      chooseDetector(match.header.predictor)
+      setActiveScene(study.id, match.job.id, match.header)
+      select(match.job.id)
+    }
+  }
+
+  const selectionDiffers = Boolean(
+    ready &&
+      (ready.region !== region ||
+        ready.header.predictor !== detector ||
+        (local && ready.header.tile !== sample)),
+  )
 
   return (
     <div className="radarPage">
@@ -794,6 +872,7 @@ export function Radar({ study }: { study: Study }) {
           report={ready}
           impact={impact?.scene_id === ready.scene_id ? impact : undefined}
           impactError={impactError}
+          onRetryImpact={() => setImpactRetry((n) => n + 1)}
         />
       )}
       <section className="radarPanel">
@@ -822,10 +901,7 @@ export function Radar({ study }: { study: Study }) {
                 Water detector
                 <select
                   value={detector}
-                  onChange={(e) => {
-                    chooseDetector(e.target.value)
-                    fail('')
-                  }}
+                  onChange={(e) => switchDetector(e.target.value)}
                   disabled={busy || pending}
                 >
                   {inventory.detectors.map((d) => (
@@ -854,11 +930,7 @@ export function Radar({ study }: { study: Study }) {
                 Radar source
                 <select
                   value={sample}
-                  onChange={(e) => {
-                    pick(e.target.value)
-                    fail('')
-                    setFile(undefined)
-                  }}
+                  onChange={(e) => switchSample(e.target.value)}
                 >
                   {fullSamples.map((t) => (
                     <option value={t} key={t}>
@@ -911,10 +983,11 @@ export function Radar({ study }: { study: Study }) {
                   </p>
                 </details>
               )}
-              {ready && ready.region !== region && (
+              {selectionDiffers && ready && (
                 <p role="status">
-                  Active scene is <b>{ready.region_label}</b>. Click <b>Validate and run</b> to
-                  analyse <b>{activeRegionLabel}</b> and update Impact.
+                  Active scene is <b>{ready.region_label} · {ready.header.predictor}</b>. Click{' '}
+                  <b>Validate and run</b> to analyse <b>{activeRegionLabel} · {detector}</b> and
+                  update Impact.
                 </p>
               )}
               <button
@@ -960,7 +1033,9 @@ export function Radar({ study }: { study: Study }) {
                   if (match) {
                     chooseRegion(match.header.region)
                     chooseDetector(match.header.predictor)
-                    if (match.header.tile) pick(match.header.tile)
+                    pick(match.header.tile ?? '')
+                    acquire(match.header.acquired)
+                    setFile(undefined)
                     if (match.job.state === 'succeeded')
                       setActiveScene(study.id, nextId, match.header)
                   }

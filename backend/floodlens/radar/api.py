@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import sqlite3
+import threading
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -130,14 +133,93 @@ def store(
         return job
 
 
-def published(db: Path, scene_id: str) -> tuple[Report, Path]:
+def deterministic_id(
+    study_id: str, sample: str, acquired: date, predictor: str, region: str
+) -> str:
+    raw = f"vercel-seed-v1|{study_id}|{sample}|{acquired.isoformat()}|{predictor}|{region}"
+    return hashlib.sha256(raw.encode()).hexdigest()[:32]
+
+
+_LOCKS_GUARD = threading.Lock()
+_SCENE_LOCKS: dict[tuple[str, str], threading.Lock] = {}
+_HOSTED_REGIONS: tuple[Region, ...] = ("full", "nw", "ne", "sw", "se")
+
+
+def _scene_lock(db: Path, scene_id: str) -> threading.Lock:
+    key = (str(db.resolve()), scene_id)
+    with _LOCKS_GUARD:
+        lock = _SCENE_LOCKS.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _SCENE_LOCKS[key] = lock
+        return lock
+
+
+def _catalog_spec_for_id(scene_id: str) -> tuple[str, date, str, Region] | None:
+    if os.environ.get("FLOODLENS_INLINE_WORKER") != "1" or CUSTOM:
+        return None
+    detectors = [d.id for d in catalog() if d.available]
+    for sample in TILES:
+        raw_path = RAW / ("phase51" if sample in RTC else "") / sample_name(sample)
+        if not raw_path.is_file():
+            continue
+        acquired = date.fromisoformat(RTC[sample]["source_date"] if sample in RTC else PLAN["s1_date"])
+        for predictor in detectors:
+            for reg in _HOSTED_REGIONS:
+                if deterministic_id(STUDY_ID, sample, acquired, predictor, reg) == scene_id:
+                    return (sample, acquired, predictor, reg)
+    return None
+
+
+def _existing_job(db: Path, scene_id: str, version: str | None = None) -> tuple[Job, str] | None:
     with connect(db) as conn:
         row = conn.execute(
+            "SELECT j.*, s.study_digest FROM jobs j JOIN scenes s ON s.id=j.id WHERE j.id=?",
+            (scene_id,),
+        ).fetchone()
+    if not row:
+        return None
+    if version is not None and row["study_digest"] != version:
+        return None
+    return Job(**{k: row[k] for k in Job.model_fields}), str(row["study_digest"])
+
+
+def _ensure_catalog_scene(db: Path, scene_id: str) -> bool:
+    spec = _catalog_spec_for_id(scene_id)
+    if spec is None:
+        return False
+    sample, acquired, predictor, reg = spec
+    with _scene_lock(db, scene_id):
+        found = _existing_job(db, scene_id)
+        if found is not None:
+            return found[0].state == "succeeded"
+        try:
+            study, version = study_for(db, STUDY_ID)
+            with approved(sample_name(sample)).open("rb") as file:
+                job = store(db, study, version, file, acquired, predictor, reg, scene_id=scene_id)
+            finished = _finish_inline(db, job)
+            return finished.state == "succeeded"
+        except sqlite3.IntegrityError:
+            found = _existing_job(db, scene_id)
+            return found is not None and found[0].state == "succeeded"
+        except (InvalidScene, OSError, ValueError):
+            return False
+
+
+def _query_published(db: Path, scene_id: str) -> sqlite3.Row | None:
+    with connect(db) as conn:
+        return conn.execute(
             """SELECT o.result,j.attempt,s.study_digest,t.digest FROM scenes s
             JOIN india_studies t ON t.id=s.study_id JOIN jobs j ON j.id=s.id JOIN outputs o ON j.output_id=o.id
             WHERE s.id=? AND j.state='succeeded'""",
             (scene_id,),
         ).fetchone()
+
+
+def published(db: Path, scene_id: str) -> tuple[Report, Path]:
+    row = _query_published(db, scene_id)
+    if not row and _ensure_catalog_scene(db, scene_id):
+        row = _query_published(db, scene_id)
     if not row:
         raise InvalidScene("unavailable", "No completed result for this scene.", "scene_id", 404)
     if row["digest"] != row["study_digest"]:
@@ -219,6 +301,32 @@ def router(db: Path) -> APIRouter:
             return _finish_inline(db, store(db, study, version, radar.file, acquired, predictor, region))
         if not sample or sample not in TILES:
             raise InvalidScene("unknown_tile", "Choose a listed radar tile.", "sample")
+        if os.environ.get("FLOODLENS_INLINE_WORKER") == "1" and not CUSTOM:
+            sid = deterministic_id(study.id, sample, acquired, predictor, region)
+            with _scene_lock(db, sid):
+                found = _existing_job(db, sid, version)
+                if found is not None:
+                    existing_job = found[0]
+                    if existing_job.state == "succeeded":
+                        return existing_job
+                    if existing_job.state == "failed":
+                        raise InvalidScene(
+                            existing_job.error_code or "unavailable",
+                            existing_job.message or "Scene processing failed.",
+                            "scene_id",
+                        )
+                    return _finish_inline(db, existing_job)
+                try:
+                    with approved(sample_name(sample)).open("rb") as file:
+                        return _finish_inline(
+                            db,
+                            store(db, study, version, file, acquired, predictor, region, scene_id=sid),
+                        )
+                except sqlite3.IntegrityError:
+                    found = _existing_job(db, sid, version)
+                    if found is not None:
+                        return found[0]
+                    raise
         with approved(sample_name(sample)).open("rb") as file:
             return _finish_inline(db, store(db, study, version, file, acquired, predictor, region))
 
