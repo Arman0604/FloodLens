@@ -1,6 +1,8 @@
 # FloodLens AI
 
-FloodLens helps you explore how flooding could affect roads and access to hospitals. It compares Sentinel-1 satellite radar with a pre-flood water map, estimates which roads overlap possible new water, and lets you simulate closures to see who would need a detour.
+FloodLens helps you explore how flooding could affect roads and access to hospitals, and provides both the shortest and safest paths between places. It compares Sentinel-1 satellite radar with a pre-flood water map, estimates which roads overlap possible new water, and lets you simulate closures to see who would need a detour.
+
+**Live demo:** https://floodlens-beryl.vercel.app/
 
 Explore **Nagaon, Assam (2016)** or **Canning, West Bengal (2020)**, or upload imagery for a custom study.
 

@@ -279,8 +279,18 @@ export default function App() {
       window.removeEventListener('pageshow', renew)
     }
   }, [custom, study])
-  if (!custom && !page && study) return <HeroLanding />
-  if (!custom && page === '#studies' && study) return <Landing bengal={bengal} />
+  if (!custom && !page && !routing.expected && !failure && (studies === undefined || study)) {
+    return <HeroLanding />
+  }
+  if (
+    !custom &&
+    page === '#studies' &&
+    !routing.expected &&
+    !failure &&
+    (studies === undefined || study)
+  ) {
+    return <Landing bengal={bengal} />
+  }
   const { home } = studyRouting(new URL(location.href), bengal)
   const enabled = study?.id === 'nagaon-v1' || bengal || custom
   const radarPage = page === '#radar' && enabled
