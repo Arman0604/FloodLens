@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "dependencies": {
-    "@vercel/blob": "^3.0.1"
+    "@vercel/blob": "^3.0.1",
+    "hono": "^5.0.6"
   },
   "devDependencies": {
     "@types/node": "^26.6.12"

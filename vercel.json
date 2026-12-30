@@ -8,7 +8,9 @@
       ]
     },
     "upload": {
-      "root": "apps/upload"
+      "root": "apps/upload",
+      "framework": "hono",
+      "entrypoint": "src/index.ts"
     },
     "backend": {
       "root": "backend",

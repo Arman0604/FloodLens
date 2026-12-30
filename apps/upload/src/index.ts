@@ -1,4 +1,5 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client'
+import { Hono } from 'hono'
 
 const ALLOWED_CONTENT_TYPES = [
   'image/tiff',
@@ -11,33 +12,35 @@ function blobAccess(): 'private' | 'public' {
   return process.env.BLOB_ACCESS === 'public' ? 'public' : 'private'
 }
 
-export async function GET(): Promise<Response> {
-  const configured = Boolean(process.env.BLOB_READ_WRITE_TOKEN)
-  return Response.json({ configured, access: blobAccess() })
-}
+const app = new Hono()
 
-export async function POST(request: Request): Promise<Response> {
+app.get('/api/blob-upload', (c) => {
+  const configured = Boolean(process.env.BLOB_READ_WRITE_TOKEN)
+  return c.json({ configured, access: blobAccess() })
+})
+
+app.post('/api/blob-upload', async (c) => {
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return Response.json(
+    return c.json(
       {
         message:
           'Vercel Blob is not connected yet. Add a Blob store in Vercel Dashboard → Storage and redeploy.',
       },
-      { status: 503 },
+      503,
     )
   }
 
   let body: HandleUploadBody
   try {
-    body = (await request.json()) as HandleUploadBody
+    body = (await c.req.json()) as HandleUploadBody
   } catch {
-    return Response.json({ message: 'Invalid upload request.' }, { status: 400 })
+    return c.json({ message: 'Invalid upload request.' }, 400)
   }
 
   try {
     const result = await handleUpload({
       body,
-      request,
+      request: c.req.raw,
       onBeforeGenerateToken: async (pathname) => {
         if (
           !pathname.startsWith('custom-uploads/') ||
@@ -53,9 +56,11 @@ export async function POST(request: Request): Promise<Response> {
         }
       },
     })
-    return Response.json(result)
+    return c.json(result)
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unable to authorize GeoTIFF upload.'
-    return Response.json({ message }, { status: 400 })
+    return c.json({ message }, 400)
   }
-}
+})
+
+export default app
