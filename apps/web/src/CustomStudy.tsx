@@ -1,6 +1,6 @@
 import { apiRoot, routing } from './studyRouting'
 import { fetchJsonWithRetry } from './layerCache'
-import { upload } from '@vercel/blob/client'
+import { upload, uploadPresigned } from '@vercel/blob/client'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CheckCircle2, CloudUpload, Info, LoaderCircle, SquarePlus, X } from 'lucide-react'
 
@@ -33,7 +33,11 @@ const fields = {
   mask: 'Comparison mask (optional)',
 }
 type Field = keyof typeof fields
-type BlobStatus = { configured: boolean; access: 'private' | 'public' }
+type BlobStatus = {
+  configured: boolean
+  access: 'private' | 'public'
+  mode?: 'client-token' | 'presigned' | null
+}
 type HostedStudyReply = { id: string; name: string; date: string; url: string }
 
 function safeUploadName(role: Field, original: string): string {
@@ -70,6 +74,7 @@ export function CustomStudy({ homePort }: { homePort: number }) {
             setBlobStatus({
               configured: data.configured,
               access: data.access === 'public' ? 'public' : 'private',
+              mode: data.mode ?? (data.configured ? 'client-token' : null),
             })
           }
         })
@@ -103,10 +108,11 @@ export function CustomStudy({ homePort }: { homePort: number }) {
     const uploaded: Partial<Record<Field, { url: string; pathname: string; name: string }>> = {}
     for (const [role, file] of entries) {
       update(`Uploading ${fields[role].toLowerCase()}…`)
-      const result = await upload(safeUploadName(role, file.name), file, {
+      const uploader = status.mode === 'presigned' ? uploadPresigned : upload
+      const result = await uploader(safeUploadName(role, file.name), file, {
         access: status.access,
         handleUploadUrl: '/api/blob-upload',
-        multipart: file.size > 4 * 1024 * 1024,
+        multipart: status.mode !== 'presigned' && file.size > 4 * 1024 * 1024,
         abortSignal: ctrl.signal,
       })
       uploaded[role] = { url: result.url, pathname: result.pathname, name: file.name }
