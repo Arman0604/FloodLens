@@ -185,6 +185,7 @@ async def _proxy_request(
             "if-range",
             "if-modified-since",
             "if-none-match",
+            "x-vercel-oidc-token",
         }
     }
     body = request.stream() if request.method in {"POST", "PUT", "PATCH", "DELETE"} else None
@@ -247,7 +248,9 @@ async def bengal_api(scope: Scope, receive: Receive, send: Send) -> None:
     await _proxy_request(scope, receive, send, state.bengal, state.peer, b"/api/bengal/v1/", "Canning")
 
 
-async def _ensure_custom_entry(state: object, custom_id: str) -> dict[str, object]:
+async def _ensure_custom_entry(
+    state: object, custom_id: str, request_headers: dict[str, str]
+) -> dict[str, object]:
     customs: OrderedDict[str, dict[str, object]] = getattr(state, "customs")
     lock: asyncio.Lock = getattr(state, "custom_lock")
     async with lock:
@@ -265,7 +268,7 @@ async def _ensure_custom_entry(state: object, custom_id: str) -> dict[str, objec
         from floodlens.custom_blob import ensure_local_custom, hosted_custom_root
 
         custom_root = hosted_custom_root()
-        await asyncio.to_thread(ensure_local_custom, custom_id, custom_root)
+        await asyncio.to_thread(ensure_local_custom, custom_id, custom_root, request_headers)
 
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
@@ -308,8 +311,9 @@ async def custom_api(scope: Scope, receive: Receive, send: Send) -> None:
     if not CUSTOM_ID_RE.fullmatch(custom_id):
         await JSONResponse({"message": "Invalid custom study ID."}, 404)(scope, receive, send)
         return
+    req_headers = dict(Request(scope, receive).headers)
     try:
-        entry = await _ensure_custom_entry(scope["app"].state, custom_id)
+        entry = await _ensure_custom_entry(scope["app"].state, custom_id, req_headers)
     except Exception as exc:
         status = getattr(exc, "status", 503)
         message = str(exc) or "Unable to open this custom study."

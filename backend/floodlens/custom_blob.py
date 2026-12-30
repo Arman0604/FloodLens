@@ -5,12 +5,15 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import logging
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tarfile
+import time
+from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from threading import Lock
@@ -144,7 +147,47 @@ def _cleanup_uploads(urls: list[str]) -> None:
             pass
 
 
-def build_hosted_custom(request: BlobStudyRequest) -> dict[str, Any]:
+def blob_status(request_headers: Mapping[str, str] | None = None) -> dict[str, bool]:
+    lower = {k.lower(): v for k, v in (request_headers or {}).items()}
+    return {
+        "configured": blob_configured(),
+        "has_store_id": bool(os.environ.get("BLOB_STORE_ID")),
+        "has_token": bool(
+            os.environ.get("BLOB_READ_WRITE_TOKEN")
+            or os.environ.get("VERCEL_BLOB_READ_WRITE_TOKEN")
+        ),
+        "has_oidc_header": bool(lower.get("x-vercel-oidc-token")),
+        "has_oidc_env": bool(os.environ.get("VERCEL_OIDC_TOKEN")),
+        "has_oidc_file": bool(os.environ.get("VERCEL_OIDC_TOKEN_FILE")),
+    }
+
+
+def _download_with_retry(url: str, access: Literal["private", "public"]) -> bytes:
+    from vercel.blob import sync as blob
+
+    last_exc: Exception | None = None
+    for attempt in range(2):
+        try:
+            return bytes(blob.get_blob(url, access=access).body)
+        except Exception as exc:
+            last_exc = exc
+            if attempt == 0:
+                time.sleep(0.5)
+    assert last_exc is not None
+    raise last_exc
+
+
+def build_hosted_custom(
+    request: BlobStudyRequest,
+    request_headers: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
+    from vercel.headers import HeadersContext
+
+    with HeadersContext(dict(request_headers) if request_headers is not None else None).use():
+        return _build_hosted_custom_inner(request)
+
+
+def _build_hosted_custom_inner(request: BlobStudyRequest) -> dict[str, Any]:
     if not blob_configured():
         raise InvalidScene(
             "storage_unavailable",
@@ -177,15 +220,15 @@ def build_hosted_custom(request: BlobStudyRequest) -> dict[str, Any]:
             hashes: list[str] = []
             for role, ref in refs:
                 try:
-                    downloaded = blob.get_blob(ref.url, access=access)
+                    data = _download_with_retry(ref.url, access)
                 except Exception as exc:
+                    logging.exception("Failed to read uploaded %s blob (%s)", role, ref.pathname)
                     raise InvalidScene(
                         "upload_missing",
-                        f"Could not read the uploaded {role} file. Please retry.",
+                        f"Could not read the uploaded {role} file ({exc}).",
                         role,
                         422,
                     ) from exc
-                data = downloaded.body
                 if not data or len(data) > cap:
                     raise InvalidScene(
                         "size", f"The {role} file exceeds the 64 MiB limit.", role, 413
@@ -299,7 +342,11 @@ def build_hosted_custom(request: BlobStudyRequest) -> dict[str, Any]:
         _cleanup_uploads(uploaded_urls)
 
 
-def ensure_local_custom(custom_id: str, custom_root: Path) -> Path:
+def ensure_local_custom(
+    custom_id: str,
+    custom_root: Path,
+    request_headers: Mapping[str, str] | None = None,
+) -> Path:
     if not CUSTOM_ID_RE.fullmatch(custom_id):
         raise InvalidScene("invalid_study", "Invalid custom study ID.", "study_id", 404)
     target = custom_root / custom_id
@@ -312,14 +359,21 @@ def ensure_local_custom(custom_id: str, custom_root: Path) -> Path:
     with _extract_lock(custom_id):
         if (target / "floodlens.sqlite3").is_file() and (target / "profile.json").is_file():
             return target
-        from vercel.blob import sync as blob
+        from vercel.headers import HeadersContext
 
         custom_root.mkdir(parents=True, exist_ok=True)
         try:
-            archive = blob.get_blob(_session_archive_key(custom_id), access=blob_access()).body
+            with HeadersContext(
+                dict(request_headers) if request_headers is not None else None
+            ).use():
+                archive = _download_with_retry(_session_archive_key(custom_id), blob_access())
         except Exception as exc:
+            logging.exception("Failed to restore custom study %s from Blob", custom_id)
             raise InvalidScene(
-                "unavailable", "Custom study session not found or expired.", "study_id", 404
+                "unavailable",
+                f"Custom study session could not be loaded ({exc}).",
+                "study_id",
+                404,
             ) from exc
         with TemporaryDirectory(prefix="extract-", dir=custom_root) as tmp_dir:
             staged = Path(tmp_dir) / custom_id

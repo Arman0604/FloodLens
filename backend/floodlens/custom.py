@@ -12,9 +12,9 @@ from threading import Lock, Thread
 from typing import Any
 from uuid import uuid4
 
-from fastapi import APIRouter, UploadFile
+from fastapi import APIRouter, Request, UploadFile
 
-from .custom_blob import BlobStudyRequest, build_hosted_custom
+from .custom_blob import BlobStudyRequest, blob_status, build_hosted_custom
 from .custom_inputs import validate
 from .custom_map import build_map
 from .db import ROOT, connect, migrate
@@ -115,9 +115,14 @@ def create(
         raise
 
 
+@router.get("/blob/status")
+def hosted_blob_status(request: Request) -> dict[str, bool]:
+    return blob_status(dict(request.headers))
+
+
 @router.post("/blob")
-def create_from_blob(request: BlobStudyRequest) -> dict[str, Any]:
-    return build_hosted_custom(request)
+def create_from_blob(body: BlobStudyRequest, request: Request) -> dict[str, Any]:
+    return build_hosted_custom(body, dict(request.headers))
 
 
 @router.get("/{key}")
