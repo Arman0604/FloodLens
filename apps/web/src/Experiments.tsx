@@ -193,9 +193,25 @@ export function Experiments({ bengal, custom, hasHospital }: { bengal: boolean; 
         <Play size={16} /> Run comparison
       </button>
     </div>
-    {active && <p role="status" className="expStatusLine"><FlaskConical size={16} /> {job.state} · {job.progress}% · CPU comparison may take several minutes. You can leave this page.</p>}
+    {(active || sending) && (
+      <p role="status" className="expStatusLine">
+        <FlaskConical size={16} />{' '}
+        {active
+          ? `${job.state} · ${job.progress}% · CPU comparison may take several minutes. You can leave this page.`
+          : 'Running comparison across all 7 detectors on CPU… this may take 1–3 minutes. Keep this tab open.'}
+      </p>
+    )}
     {(error || report.error || job?.state === 'failed') && <p role="alert">{error || report.error || job?.message}</p>}
-    {id && report.value ? <Results bengal={bengal} key={id} data={report.value} /> :
-      <p>{index && !id && custom ? 'The comparison will appear here when processing finishes.' : index && !id ? 'Prepare both baseline scenes in Radar and all six local models, then run the comparison.' : 'Loading comparison…'}</p>}
+    {id && report.value ? (
+      <Results bengal={bengal} key={id} data={report.value} />
+    ) : !sending && !active ? (
+      <p>
+        {index && !id && custom
+          ? 'No comparison has been run yet for this study. Click Run comparison above to evaluate all 7 detectors on CPU.'
+          : index && !id
+            ? 'Prepare both baseline scenes in Radar and all six local models, then run the comparison.'
+            : 'Loading comparison…'}
+      </p>
+    ) : null}
   </div>
 }

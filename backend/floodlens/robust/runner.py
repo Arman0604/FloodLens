@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from hashlib import sha256
@@ -303,14 +304,16 @@ def run(
                 raw = perturb(scene.radar, kind, seed)
                 valid = np.isfinite(raw).all(axis=0)
                 times = []
-                for trial in range(4 if kind == "clean" else 1):
+                hosted_custom = bool(CUSTOM) and os.environ.get("FLOODLENS_INLINE_WORKER") == "1"
+                trials = 1 if (kind != "clean" or hosted_custom) else 4
+                for trial in range(trials):
                     tick()
                     start = perf_counter()
                     wet = predict(raw, profile, name, spec, tick)
                     split = perf_counter()
                     outcome = downstream(snap, scene, wet, valid)
                     end = perf_counter()
-                    if trial:
+                    if trial or hosted_custom:
                         times.append(((split - start) * 1000, (end - start) * 1000))
                 if kind == "clean":
                     clean, base = wet, outcome

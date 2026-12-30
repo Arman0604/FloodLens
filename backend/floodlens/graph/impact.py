@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..db import connect, digest
@@ -172,7 +172,15 @@ def router(db: Path) -> APIRouter:
             ) from exc
 
     @api.get("/scenes/{scene_id}/impact")
-    def impact(scene_id: str, exposure_pct: int = Query(DEFAULT_EXPOSURE)) -> Impact:
+    def impact(
+        scene_id: str,
+        response: Response,
+        exposure_pct: int = Query(DEFAULT_EXPOSURE),
+    ) -> Impact:
+        cache_control = (
+            "private, max-age=3600" if STUDY.startswith("custom-") else "public, max-age=3600"
+        )
+        response.headers["Cache-Control"] = cache_control
         return evidence(scene_id, exposure_pct)[1]
 
     @api.post("/scenes/{scene_id}/impact/preview")

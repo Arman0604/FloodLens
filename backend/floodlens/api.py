@@ -73,11 +73,17 @@ def create_app(path: Path = DB) -> FastAPI:
             conn.execute("SELECT id FROM india_studies LIMIT 1")
         return Health(status="ok")
 
-    @api.get(f"{base}/studies")
-    def studies() -> list[Study]:
+    @api.get(f"{base}/studies", response_model=list[Study])
+    def studies() -> Response:
         with connect(path) as conn:
-            rows = conn.execute("SELECT payload FROM india_studies ORDER BY id")
-            return [Study.model_validate_json(row["payload"]) for row in rows]
+            rows = conn.execute("SELECT payload FROM india_studies ORDER BY id").fetchall()
+        cache_control = "private, max-age=300" if CUSTOM else "public, max-age=300"
+        body = "[" + ",".join(str(row["payload"]) for row in rows) + "]"
+        return Response(
+            body,
+            media_type="application/json",
+            headers={"Cache-Control": cache_control},
+        )
 
     errors: dict[int | str, dict[str, Any]] = {404: {"model": Problem}, 422: {"model": Problem}}
 
