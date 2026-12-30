@@ -1,12 +1,21 @@
-"""Pre-build both Nagaon (Assam) and Canning (West Bengal) databases and default radar scenes."""
+"""Pre-build both Nagaon (Assam) and Canning (West Bengal) databases and deterministic radar scenes."""
 
 from __future__ import annotations
 
+import hashlib
 import os
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+from typing import Literal
+
+Region = Literal["full", "nw", "ne", "sw", "se"]
+
+
+def deterministic_id(study_id: str, sample: str, acquired: date, predictor: str, region: str) -> str:
+    raw = f"vercel-seed-v1|{study_id}|{sample}|{acquired.isoformat()}|{predictor}|{region}"
+    return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
 
 def seed_one(event: str) -> None:
@@ -39,18 +48,33 @@ def seed_one(event: str) -> None:
         adapter.GRAPH = study.geography.graph_sha256
 
     loaded, version = study_for(db, study.id)
+    # Seed all 5 areas (full + 4 quadrants) with deterministic IDs so every
+    # Vercel container instance serves identical scene IDs across cold starts.
+    plan: list[tuple[str, Region]] = []
+    for region in ("nw", "ne", "sw", "se"):
+        reg: Region = region
+        plan.append(("baseline", reg))
+        plan.append(("assam-unet-4-v1", reg))
+    plan.extend(
+        [
+            ("baseline", "full"),
+            ("assam-unet-4-v1", "full"),
+            ("assam-nested-v3", "full"),
+        ]
+    )
+
     scene_ids: list[str] = []
-    # Seed baseline + U-Net 4 v1 (preferred by ?event=...) + U-Net++ v3 (shown first).
-    for predictor in ("baseline", "assam-unet-4-v1", "assam-nested-v3"):
+    for predictor, reg in plan:
+        sid = deterministic_id(study.id, sample, acquired, predictor, reg)
         with approved(sample_name(sample)).open("rb") as f:
-            job = store(db, loaded, version, f, acquired, predictor, "full")
-        assert work_once(db), f"Worker did not process {event}/{predictor}"
+            job = store(db, loaded, version, f, acquired, predictor, reg, scene_id=sid)
+        assert work_once(db), f"Worker did not process {event}/{predictor}/{reg}"
         scene_ids.append(job.id)
-        print(f"seeded {event}/{predictor}: {job.id}", flush=True)
+        print(f"seeded {event}/{predictor}/{reg}: {job.id}", flush=True)
 
     for sid in scene_ids:
         read_impact(db, sid, 20)
-        print(f"measured {event} impact: {sid}", flush=True)
+    print(f"measured {event} impact for {len(scene_ids)} scenes", flush=True)
 
 
 if __name__ == "__main__":

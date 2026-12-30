@@ -78,12 +78,13 @@ def store(
     acquired: date,
     predictor: str,
     region: Region = "full",
+    scene_id: str | None = None,
 ) -> Job:
     geo = study.geography
     assert geo
     home = db.parent / "scenes"
     home.mkdir(parents=True, exist_ok=True)
-    uid = uuid4().hex
+    uid = scene_id or uuid4().hex
     with TemporaryDirectory(dir=home) as scratch:
         staged = Path(scratch) / "scene"
         staged.mkdir()

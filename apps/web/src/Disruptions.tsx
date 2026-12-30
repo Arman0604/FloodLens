@@ -37,8 +37,15 @@ async function request<T>(path: string, body?: string, signal?: AbortSignal): Pr
           headers: { 'Content-Type': 'application/json' },
         }),
   })
-  if (!response.ok)
-    throw new Error((await response.json()).message ?? 'Unable to load simulations.')
+  if (!response.ok) {
+    const msg = (await response.json()).message ?? 'Unable to load simulations.'
+    if (response.status === 404 && /no completed result for this scene/i.test(msg)) {
+      throw new Error(
+        'This radar scene expired after a server restart. Please re-run it in Radar and try again.',
+      )
+    }
+    throw new Error(msg)
+  }
   return response.json()
 }
 
