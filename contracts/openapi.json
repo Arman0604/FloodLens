@@ -293,6 +293,61 @@
         "title": "BatchInfo",
         "type": "object"
       },
+      "BlobFileRef": {
+        "properties": {
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "pathname": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Pathname",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "pathname",
+          "name"
+        ],
+        "title": "BlobFileRef",
+        "type": "object"
+      },
+      "BlobStudyRequest": {
+        "properties": {
+          "mask": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlobFileRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radar": {
+            "$ref": "#/components/schemas/BlobFileRef"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/BlobFileRef"
+          }
+        },
+        "required": [
+          "radar",
+          "reference"
+        ],
+        "title": "BlobStudyRequest",
+        "type": "object"
+      },
       "Body_create_api_v1_custom_post": {
         "properties": {
           "mask": {
@@ -3784,6 +3839,68 @@
           }
         },
         "summary": "Create"
+      }
+    },
+    "/api/v1/custom/blob": {
+      "post": {
+        "operationId": "create_from_blob_api_v1_custom_blob_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlobStudyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create From Blob Api V1 Custom Blob Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create From Blob"
+      }
+    },
+    "/api/v1/custom/blob/status": {
+      "get": {
+        "operationId": "hosted_blob_status_api_v1_custom_blob_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Hosted Blob Status Api V1 Custom Blob Status Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Hosted Blob Status"
       }
     },
     "/api/v1/custom/{key}": {

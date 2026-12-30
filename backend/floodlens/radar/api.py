@@ -215,12 +215,13 @@ def _ensure_catalog_scene(db: Path, scene_id: str) -> bool:
 
 def _query_published(db: Path, scene_id: str) -> sqlite3.Row | None:
     with connect(db) as conn:
-        return conn.execute(
+        row: sqlite3.Row | None = conn.execute(
             """SELECT o.result,j.attempt,s.study_digest,t.digest FROM scenes s
             JOIN india_studies t ON t.id=s.study_id JOIN jobs j ON j.id=s.id JOIN outputs o ON j.output_id=o.id
             WHERE s.id=? AND j.state='succeeded'""",
             (scene_id,),
         ).fetchone()
+    return row
 
 
 def published(db: Path, scene_id: str) -> tuple[Report, Path]:
