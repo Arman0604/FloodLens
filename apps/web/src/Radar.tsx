@@ -1,5 +1,5 @@
 import { apiRoot, sceneArtifact } from './studyRouting'
-import { loadCachedLayer, loadCachedSceneJson, preloadImage } from './layerCache'
+import { fetchJsonWithRetry, loadCachedLayer, loadCachedSceneJson, preloadImage } from './layerCache'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   Calendar,
@@ -60,31 +60,25 @@ const legend = [
   ['#f5f7fb', 'No valid radar'],
 ]
 
-async function read<T>(url: string, options: RequestInit = {}): Promise<T> {
-  const timeout = AbortSignal.timeout(90000)
-  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout
-  const res = await fetch(url, { ...options, signal })
-  const text = await res.text()
-  let parsed: unknown = null
-  if (text) {
-    try {
-      parsed = JSON.parse(text)
-    } catch {
-      parsed = null
+async function read<T>(
+  url: string,
+  options: RequestInit = {},
+  retries = 2,
+): Promise<T> {
+  try {
+    return await fetchJsonWithRetry<T>(url, options, {
+      signal: options.signal ?? undefined,
+      retries,
+      timeoutMs: 90000,
+    })
+  } catch (err) {
+    if (err instanceof TypeError) {
+      throw new Error('Connection interrupted while reading this scene. Please retry.', {
+        cause: err,
+      })
     }
+    throw err
   }
-  if (!res.ok) {
-    const obj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
-    const rawMsg =
-      typeof obj?.message === 'string'
-        ? obj.message
-        : typeof obj?.detail === 'string'
-          ? obj.detail
-          : ''
-    throw new Error(rawMsg || 'Unable to read this scene.')
-  }
-  if (parsed === null) throw new Error('Received an invalid response from the server.')
-  return parsed as T
 }
 
 function toLatLngBounds(bounds: [number, number, number, number]) {
@@ -838,7 +832,7 @@ export function Radar({ study }: { study: Study }) {
       body.append('predictor', detector)
       body.append('region', region)
       body.append('graph_sha256', study.geography!.graph_sha256)
-      const result = await read<Job>(url, { method: 'POST', body })
+      const result = await read<Job>(url, { method: 'POST', body }, local ? 1 : 0)
       if (result.state === 'succeeded') {
         setActiveScene(study.id, result.id, {
           region,

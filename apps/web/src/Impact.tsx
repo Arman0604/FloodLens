@@ -1,5 +1,5 @@
 import { apiRoot, sceneArtifact } from './studyRouting'
-import { loadCachedLayer, loadCachedSceneJson, preloadImage } from './layerCache'
+import { fetchJsonWithRetry, loadCachedLayer, loadCachedSceneJson, preloadImage } from './layerCache'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import {
@@ -56,31 +56,20 @@ const shortRegion: Record<Schema['RegionInfo']['id'], string> = {
 }
 
 async function api<T>(path: string, signal: AbortSignal, body?: string): Promise<T> {
-  const reply = await fetch(apiRoot + '/' + path, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(90000)]),
-    ...(body && { method: 'POST', body, headers: { 'Content-Type': 'application/json' } }),
-  })
-  const text = await reply.text()
-  let parsed: unknown = null
-  if (text) {
-    try {
-      parsed = JSON.parse(text)
-    } catch {
-      parsed = null
+  try {
+    return await fetchJsonWithRetry<T>(
+      apiRoot + '/' + path,
+      body ? { method: 'POST', body, headers: { 'Content-Type': 'application/json' } } : {},
+      { signal, retries: 2, timeoutMs: 90000 },
+    )
+  } catch (err) {
+    if (err instanceof TypeError) {
+      throw new Error('Connection interrupted while loading impact data. Please retry.', {
+        cause: err,
+      })
     }
+    throw err
   }
-  if (!reply.ok) {
-    const obj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
-    const rawMsg =
-      typeof obj?.message === 'string'
-        ? obj.message
-        : typeof obj?.detail === 'string'
-          ? obj.detail
-          : ''
-    throw new Error(rawMsg || 'Unable to load impact data.')
-  }
-  if (parsed === null) throw new Error('Received an invalid response from the server.')
-  return parsed as T
 }
 
 function useData<T>(path: string, body?: string) {

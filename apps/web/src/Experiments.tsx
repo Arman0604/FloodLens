@@ -1,4 +1,5 @@
 import { apiRoot } from './studyRouting'
+import { fetchJsonWithRetry } from './layerCache'
 import { useCallback, useEffect, useState } from 'react'
 import {
   ChartNoAxesColumn,
@@ -32,11 +33,11 @@ const delta = (v: number | null) => v == null ? 'N/A' : (v > 0 ? '+' : '') + (v 
 const ms = (v?: number | null) => v == null ? '—' : Math.round(v) + ' ms'
 
 async function api<T>(path: string, signal?: AbortSignal, body?: object): Promise<T> {
-  const res = await fetch(url + path, {
-    signal, ...(body && { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }),
-  })
-  if (!res.ok) throw new Error((await res.json()).message || 'Experiment unavailable.')
-  return res.json()
+  return fetchJsonWithRetry<T>(
+    url + path,
+    body ? { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } } : {},
+    { signal, retries: body ? 1 : 2, timeoutMs: 60000 },
+  )
 }
 
 function ChangesLine({ label, data }: { label: string, data: Changes }) {

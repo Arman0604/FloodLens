@@ -1,4 +1,5 @@
 import { apiRoot } from './studyRouting'
+import { fetchJsonWithRetry } from './layerCache'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ChartNoAxesColumn,
@@ -80,14 +81,15 @@ export function useEditor(study: string, graph: string, enabled: boolean, onEdit
         run_id: active.run_id,
         unknown_policy: active.unknown_policy,
       }
-      const response = await fetch(apiRoot + '/scenarios', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        signal: AbortSignal.any([task.signal, AbortSignal.timeout(20000)]),
-      })
-      if (!response.ok) throw new Error((await response.json()).message)
-      const record: Snapshot = await response.json()
+      const record = await fetchJsonWithRetry<Snapshot>(
+        apiRoot + '/scenarios',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+        { signal: task.signal, retries: 1, timeoutMs: 30000 },
+      )
       if (
         record.parent_id !== active.id ||
         record.graph_sha256 !== graph ||
@@ -183,21 +185,16 @@ async function getRanking(
   impactQuery: string,
   signal: AbortSignal,
 ): Promise<Ranking> {
-  const timeout = AbortSignal.any([signal, AbortSignal.timeout(90000)])
   const url = root + '/rank'
-  const response = await fetch(url + '?' + impactQuery, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mode }),
-    signal: timeout,
-  })
-  if (!response.ok)
-    throw new Error(
-      response.status === 409
-        ? 'Study version changed. Reload the map.'
-        : 'Could not load road rankings.',
-    )
-  const result: Ranking = await response.json()
+  const result = await fetchJsonWithRetry<Ranking>(
+    url + '?' + impactQuery,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode }),
+    },
+    { signal, retries: 2, timeoutMs: 90000 },
+  )
   if (result.scenario_digest !== digest || result.mode !== mode ||
       result.destination !== new URLSearchParams(impactQuery).get('destination'))
     throw new Error('Ranking version changed. Reload the map.')

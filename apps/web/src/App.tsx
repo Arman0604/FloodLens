@@ -1,4 +1,5 @@
 import { apiRoot, routing, studyRouting } from './studyRouting'
+import { fetchJsonWithRetry } from './layerCache'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -30,9 +31,11 @@ import './study-dashboard.css'
 type Schema = components['schemas']
 export type Study = Schema['Study']
 async function studiesList(): Promise<Study[]> {
-  const response = await fetch(apiRoot + '/studies', { signal: AbortSignal.timeout(routing.local ? 12000 : 45000) })
-  if (!response.ok) throw new Error('Request failed')
-  return response.json()
+  return fetchJsonWithRetry<Study[]>(
+    apiRoot + '/studies',
+    {},
+    { retries: 2, timeoutMs: routing.local ? 12000 : 45000 },
+  )
 }
 
 function Dialog({

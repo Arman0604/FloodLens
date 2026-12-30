@@ -1,4 +1,5 @@
 import { apiRoot } from './studyRouting'
+import { fetchJsonWithRetry } from './layerCache'
 import { useCallback, useMemo, useState } from 'react'
 import {
   ArrowUpDown,
@@ -55,19 +56,26 @@ function changeText(a: number | null, b: number | null) {
 }
 
 async function request<T>(path: string, body?: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(apiRoot + '/' + path, {
-    signal,
-    ...(body === undefined
-      ? {}
-      : {
-          method: 'POST',
-          body,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-  })
-  if (!response.ok)
-    throw new Error((await response.json()).message ?? 'Unable to evaluate manual closures.')
-  return response.json()
+  try {
+    return await fetchJsonWithRetry<T>(
+      apiRoot + '/' + path,
+      body === undefined
+        ? {}
+        : {
+            method: 'POST',
+            body,
+            headers: { 'Content-Type': 'application/json' },
+          },
+      { signal, retries: 2, timeoutMs: 60000 },
+    )
+  } catch (err) {
+    if (err instanceof TypeError) {
+      throw new Error('Connection interrupted while calculating access. Please retry.', {
+        cause: err,
+      })
+    }
+    throw err
+  }
 }
 
 export function ManualScenario({
@@ -92,6 +100,7 @@ export function ManualScenario({
     scrollToMap?: boolean,
   ) => void
 }) {
+  const [isOpen, setIsOpen] = useState(false)
   const [filter, setFilter] = useState<Category>('')
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState('')
@@ -189,7 +198,7 @@ export function ManualScenario({
     !selectedUnitSet.has(unitFor(inspectedRoad))
 
   const hasHospital = data.facilities.length > 0
-  const parentAccessKey = !hasHospital ? '' : parent.id + '|' + parent.scenario_digest + '|base'
+  const parentAccessKey = !hasHospital || !isOpen ? '' : parent.id + '|' + parent.scenario_digest + '|base'
   const parentAccess = useRoutingData(
     parentAccessKey,
     useCallback(
@@ -285,7 +294,10 @@ export function ManualScenario({
   const firstOrigin = changed[0]?.id ?? rows?.[0]?.id
 
   return (
-    <details className="disruptions manualScenario">
+    <details
+      className="disruptions manualScenario"
+      onToggle={(e) => setIsOpen(e.currentTarget.open)}
+    >
       <summary>
         <SlidersHorizontal size={18} /> Manual Road Closure Scenario
         <ChevronDown size={18} />
@@ -465,8 +477,8 @@ export function ManualScenario({
                   <button
                     type="button"
                     onClick={() => {
-                      parentAccess.retry()
-                      previewAccess.retry()
+                      if (parentAccess.error) parentAccess.retry()
+                      if (previewAccess.error) previewAccess.retry()
                     }}
                   >
                     Retry

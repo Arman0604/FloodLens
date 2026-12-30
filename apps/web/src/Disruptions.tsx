@@ -1,4 +1,5 @@
 import { apiRoot } from './studyRouting'
+import { fetchJsonWithRetry } from './layerCache'
 import { useRef, useState } from 'react'
 import {
   CheckCircle2,
@@ -36,47 +37,33 @@ function expectedVersions(studyVersion: string): string[] {
 }
 
 async function request<T>(path: string, body?: string, signal?: AbortSignal): Promise<T> {
-  const timeout = AbortSignal.timeout(60000)
-  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout
-  const response = await fetch(apiRoot + '/' + path, {
-    signal: combined,
-    ...(body === undefined
-      ? {}
-      : {
-          method: 'POST',
-          body,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-  })
-  const text = await response.text()
-  let parsed: unknown = null
-  if (text) {
-    try {
-      parsed = JSON.parse(text)
-    } catch {
-      parsed = null
-    }
-  }
-  if (!response.ok) {
-    const obj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
-    const rawMsg =
-      typeof obj?.message === 'string'
-        ? obj.message
-        : typeof obj?.detail === 'string'
-          ? obj.detail
-          : ''
-    const msg = rawMsg || 'Unable to load simulations.'
-    if (response.status === 404 && /no completed result for this scene/i.test(msg)) {
+  try {
+    return await fetchJsonWithRetry<T>(
+      apiRoot + '/' + path,
+      body === undefined
+        ? {}
+        : {
+            method: 'POST',
+            body,
+            headers: { 'Content-Type': 'application/json' },
+          },
+      { signal, retries: 2, timeoutMs: 60000 },
+    )
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Unable to load simulations.'
+    if (/no completed result for this scene/i.test(msg)) {
       throw new Error(
         'This radar scene expired after a server restart. Please re-run it in Radar and try again.',
+        { cause: err },
       )
     }
-    throw new Error(msg)
+    if (err instanceof TypeError) {
+      throw new Error('Connection interrupted while running simulations. Please retry.', {
+        cause: err,
+      })
+    }
+    throw new Error(msg, { cause: err })
   }
-  if (parsed === null) {
-    throw new Error('Received an invalid response from the server.')
-  }
-  return parsed as T
 }
 
 function distance(m: number | null) {

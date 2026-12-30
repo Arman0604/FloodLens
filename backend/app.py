@@ -94,7 +94,7 @@ def serve_bengal(sock: socket.socket, path: Path) -> None:
     os.environ["FLOODLENS_EVENT"] = "bengal"
     os.environ["FLOODLENS_BENGAL_DB"] = str(path)
     api = study_app("canning-v1", path)
-    config = uvicorn.Config(api, access_log=False, proxy_headers=False)
+    config = uvicorn.Config(api, access_log=False, proxy_headers=False, timeout_keep_alive=65)
     uvicorn.Server(config).run(sockets=[sock])
 
 
@@ -184,8 +184,10 @@ async def bengal_api(scope: Scope, receive: Receive, send: Send) -> None:
                 )
             reply = StreamingResponse(response.aiter_raw(), response.status_code, headers=outgoing)
             await reply(scope, receive, send)
-    except (httpx.ConnectError, httpx.ConnectTimeout):
-        await JSONResponse({"message": "Canning is unavailable"}, 503)(scope, receive, send)
+    except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadError, httpx.RemoteProtocolError):
+        await JSONResponse({"message": "Canning is temporarily unavailable. Please retry."}, 503)(
+            scope, receive, send
+        )
 
 
 async def assam_api(scope: Scope, receive: Receive, send: Send) -> None:

@@ -25,11 +25,45 @@ function withAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
   })
 }
 
-async function fetchJsonWithRetry<T>(url: string, retries = 2, timeoutMs = 45000): Promise<T> {
+export type FetchRetryOptions = {
+  retries?: number
+  timeoutMs?: number
+  signal?: AbortSignal
+}
+
+function waitWithAbort(ms: number, signal?: AbortSignal): Promise<void> {
+  if (!signal) return new Promise((resolve) => setTimeout(resolve, ms))
+  if (signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'))
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(new DOMException('Aborted', 'AbortError'))
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
+export async function fetchJsonWithRetry<T>(
+  url: string,
+  init: RequestInit = {},
+  options: FetchRetryOptions = {},
+): Promise<T> {
+  const retries = options.retries ?? 2
+  const timeoutMs = options.timeoutMs ?? 45000
+  const callerSignal = options.signal ?? init.signal ?? undefined
   let lastError: unknown
   for (let attempt = 0; attempt <= retries; attempt++) {
+    if (callerSignal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError')
+    }
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
+      const timeout = AbortSignal.timeout(timeoutMs)
+      const signal = callerSignal ? AbortSignal.any([callerSignal, timeout]) : timeout
+      const response = await fetch(url, { ...init, signal })
       const text = await response.text()
       let parsed: unknown = null
       if (text) {
@@ -48,9 +82,11 @@ async function fetchJsonWithRetry<T>(url: string, retries = 2, timeoutMs = 45000
               ? obj.detail
               : ''
         const err = new Error(msg || `Request failed (${response.status}).`)
-        if (response.status >= 500 && response.status < 600 && attempt < retries) {
+        const retryableStatus =
+          response.status === 429 || (response.status >= 500 && response.status < 600)
+        if (retryableStatus && attempt < retries) {
           lastError = err
-          await new Promise((r) => setTimeout(r, 400 * (attempt + 1)))
+          await waitWithAbort(450 * (attempt + 1), callerSignal)
           continue
         }
         throw err
@@ -58,13 +94,16 @@ async function fetchJsonWithRetry<T>(url: string, retries = 2, timeoutMs = 45000
       if (parsed === null) throw new Error('Received an invalid response from the server.')
       return parsed as T
     } catch (err) {
+      if (callerSignal?.aborted) {
+        throw err instanceof Error ? err : new DOMException('Aborted', 'AbortError')
+      }
       lastError = err
       const retryable =
         attempt < retries &&
         (err instanceof TypeError ||
           (err instanceof DOMException && err.name === 'TimeoutError'))
       if (retryable) {
-        await new Promise((r) => setTimeout(r, 400 * (attempt + 1)))
+        await waitWithAbort(450 * (attempt + 1), callerSignal)
         continue
       }
       throw err
@@ -81,10 +120,12 @@ export function loadCachedLayer(
   const url = apiRoot + '/studies/' + encodeURIComponent(studyId) + '/layers/' + encodeURIComponent(name)
   let shared = layerCache.get(url)
   if (!shared) {
-    shared = fetchJsonWithRetry<FeatureCollection>(url, 2, 45000).catch((err) => {
-      layerCache.delete(url)
-      throw err
-    })
+    shared = fetchJsonWithRetry<FeatureCollection>(url, {}, { retries: 2, timeoutMs: 45000 }).catch(
+      (err) => {
+        layerCache.delete(url)
+        throw err
+      },
+    )
     layerCache.set(url, shared)
   }
   return withAbort(shared, signal)
@@ -101,7 +142,7 @@ export function loadCachedSceneJson<T>(path: string, signal?: AbortSignal): Prom
   }
   let shared = sceneJsonInFlight.get(url) as Promise<T> | undefined
   if (!shared) {
-    shared = fetchJsonWithRetry<T>(url, 2, 90000)
+    shared = fetchJsonWithRetry<T>(url, {}, { retries: 2, timeoutMs: 90000 })
       .then((value) => {
         sceneJsonInFlight.delete(url)
         sceneJsonCache.set(url, value)

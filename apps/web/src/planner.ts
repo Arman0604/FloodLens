@@ -1,4 +1,5 @@
 import { apiRoot } from './studyRouting'
+import { fetchJsonWithRetry } from './layerCache'
 import { useEffect, useState } from 'react'
 import { eventInventory, eventYear, getActiveScene } from './activeScene'
 import type { components } from './api'
@@ -40,16 +41,11 @@ export function routeGroups(result: Comparison, mode: RouteDisplay): RouteKey[][
 }
 
 async function read<T>(url: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(url, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(url.includes('custom-') ? 90000 : 20000)]),
-  })
-  if (!response.ok)
-    throw new Error(
-      response.status === 409
-        ? 'Study version changed. Reload the map.'
-        : 'Could not load route data.',
-    )
-  return response.json()
+  return fetchJsonWithRetry<T>(
+    url,
+    {},
+    { signal, retries: 2, timeoutMs: url.includes('custom-') ? 90000 : 45000 },
+  )
 }
 
 // Key the displayed value synchronously so even the first render after an input change is clean.
