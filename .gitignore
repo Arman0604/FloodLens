@@ -37,6 +37,17 @@ data/sources/
 *.tiff
 *.log
 
+# Track open-license Assam models and Copernicus/JRC rasters bundled for Vercel container
+!backend/data/
+!backend/data/models/
+!backend/data/models/*.pt
+!backend/data/raw/
+!backend/data/raw/phase51/
+!backend/data/raw/phase51/Nagaon_20160812_RTC.tif
+!backend/data/raw/phase51/Assam_2016_prior.tif
+!backend/data/raw/phase51/Nagaon_20220618_RTC.tif
+!backend/data/raw/phase51/Assam_2022_prior.tif
+
 # Local credentials. Only commit example files with placeholder values.
 .env
 .env.*

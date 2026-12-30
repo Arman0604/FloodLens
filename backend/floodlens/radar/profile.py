@@ -16,7 +16,8 @@ from rasterio.warp import transform_bounds
 from ..db import BENGAL, CUSTOM, ROOT
 from ..prepare import checksum
 
-_LOCAL_MANIFESTS = Path(__file__).resolve().parents[2] / "manifests"
+_LOCAL_DATA = Path(__file__).resolve().parents[2]
+_LOCAL_MANIFESTS = _LOCAL_DATA / "manifests"
 MANIFESTS = ROOT / "manifests" if (ROOT / "manifests").is_dir() else _LOCAL_MANIFESTS
 PLAN = json.loads((MANIFESTS / "india.json").read_bytes())
 ASSETS = {Path(a["path"]).name: a for a in json.loads((MANIFESTS / "assets.json").read_bytes())}
@@ -34,7 +35,7 @@ if CUSTOM:
 for key, item in RTC.items():
     ASSETS[key + "_RTC.tif"] = item
     FILES[item["sha256"]] = key + "_RTC.tif"
-RAW = ROOT / "data/raw"
+RAW = ROOT / "data/raw" if (ROOT / "data/raw").is_dir() else _LOCAL_DATA / "data/raw"
 PROFILE = "Sentinel-1 GRD sigma0 • calibrated, terrain-corrected • VV/VH dB"
 GEO = "EPSG:4326"
 METRIC = CUSTOM["crs"] if CUSTOM else "EPSG:32645" if BENGAL else "EPSG:32646"
@@ -142,8 +143,17 @@ def local_env() -> Any:
 
 
 def approved(name: str) -> Path:
-    path = ROOT / ASSETS[name]["path"] if name in ASSETS else RAW / name
-    if name not in ASSETS or not path.is_file() or checksum(path) != ASSETS[name]["sha256"]:
+    if name not in ASSETS:
+        raise InvalidScene(
+            "missing_input", "The pinned local dataset is absent or changed.", "source", 409
+        )
+    rel = str(ASSETS[name]["path"])
+    path: Path = ROOT / rel
+    if not path.is_file():
+        alt = _LOCAL_DATA / rel
+        if alt.is_file():
+            path = alt
+    if not path.is_file() or checksum(path) != ASSETS[name]["sha256"]:
         raise InvalidScene(
             "missing_input", "The pinned local dataset is absent or changed.", "source", 409
         )

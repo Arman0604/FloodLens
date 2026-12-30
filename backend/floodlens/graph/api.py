@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import Annotated
 
@@ -180,6 +181,8 @@ def endpoints(path: Path) -> APIRouter:
                 return result.model_copy(update={"ranked": result.ranked[:5]})
             return result
         if len(candidates(case.net, closed_units(case), request.mode)) > 128:
+            if os.environ.get("FLOODLENS_INLINE_WORKER") == "1":
+                return rank(case, request.mode)
             job = enqueue_rank(path, case, request.mode)
             return JSONResponse(job.model_dump(mode="json"), status_code=202)
         return rank(case, request.mode)

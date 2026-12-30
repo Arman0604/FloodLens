@@ -6,22 +6,22 @@ RUN apt-get update \
 
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 
-WORKDIR /app/backend
+WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN uv sync --frozen --no-dev --extra ml --no-install-project
 
-COPY app.py ./
+COPY app.py seed_vercel.py ./
 COPY floodlens ./floodlens
-COPY manifests /app/manifests
+COPY manifests ./manifests
+COPY data ./data
 
-ENV PATH="/app/backend/.venv/bin:$PATH" \
+ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
-    FLOODLENS_DB="/tmp/floodlens/floodlens.sqlite3"
+    FLOODLENS_SEED_DIR="/app/seed" \
+    FLOODLENS_DB="/tmp/floodlens/floodlens.sqlite3" \
+    FLOODLENS_INLINE_WORKER="1"
 
-# Bake only the two public road networks, with this image's GraphML version.
-RUN FLOODLENS_DB=/app/seed/assam.sqlite3 python -m floodlens prepare \
-    && FLOODLENS_EVENT=bengal FLOODLENS_BENGAL_DB=/app/seed/bengal.sqlite3 python -m floodlens prepare \
-    && mv /app/seed/prepared ./networks
+RUN python seed_vercel.py
 
 EXPOSE 80
 CMD ["sh", "-c", "exec uvicorn app:app --host 0.0.0.0 --port ${PORT:-80}"]

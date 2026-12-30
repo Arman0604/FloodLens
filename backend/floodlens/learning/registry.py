@@ -12,7 +12,8 @@ from ..db import ROOT
 from ..prepare import checksum
 from ..radar.profile import MANIFESTS, InvalidScene
 
-WEIGHTS = ROOT / "data/models"
+_LOCAL_WEIGHTS = Path(__file__).resolve().parents[2] / "data/models"
+WEIGHTS = ROOT / "data/models" if (ROOT / "data/models").is_dir() else _LOCAL_WEIGHTS
 RUN = MANIFESTS / "assam-models.json"
 TRAINING = json.loads((MANIFESTS / "assam-training.json").read_bytes())
 EXTENSION = json.loads((MANIFESTS / "assam-extension.json").read_bytes())

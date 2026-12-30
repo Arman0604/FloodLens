@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
+import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -16,6 +18,14 @@ from .network import Plan, read_network
 _LOCAL_MANIFESTS = Path(__file__).resolve().parents[1] / "manifests"
 _MANIFESTS = ROOT / "manifests" if (ROOT / "manifests").is_dir() else _LOCAL_MANIFESTS
 DEFAULT_PLAN = _MANIFESTS / ("canning.json" if BENGAL else "nagaon.json")
+GRAPH_ARCHIVES = Path(__file__).parent / "data"
+
+# Published IDs identify exact uncompressed GraphML bytes, including the
+# original projected doubles and XML encoding. Changing either requires a new ID.
+PUBLISHED_GRAPHS = {
+    "nagaon-v1": "ce9d6e21dfbceb0b83b85e3937039f951bd9170f3f4d3f872cf27926a7948ca6",
+    "canning-v1": "4e0085f8c5c8f6a4d18d70f72f69a9adc3d31a462e0048f029f1ab4845700a6e",
+}
 
 
 def checksum(path: Path) -> str:
@@ -27,9 +37,50 @@ def verify(directory: Path, study: Study, plan_hash: str) -> None:
     geo = study.geography
     if geo is None or geo.plan_sha256 != plan_hash:
         raise ValueError("Manifest changed. Assign a new study version.")
+    if geo.graph_sha256 != geo.files.get("roads.graphml") or (
+        study.id in PUBLISHED_GRAPHS and geo.graph_sha256 != PUBLISHED_GRAPHS[study.id]
+    ):
+        raise ValueError(f"Graph version mismatch in {study.id}. Rebuild in a fresh directory.")
     for name, expected in geo.files.items():
         if Path(name).name != name or checksum(directory / name) != expected:
             raise ValueError(f"Artifact mismatch in {study.id}")
+
+
+def publish_graph(target: Path, study_id: str, graph: nx.MultiDiGraph[str]) -> str:
+    pin = PUBLISHED_GRAPHS.get(study_id)
+    if pin is None:
+        nx.write_graphml(graph, target)
+    else:
+        archive = GRAPH_ARCHIVES / f"{study_id}.graphml.gz"
+        target.write_bytes(gzip.decompress(archive.read_bytes()))
+    actual = checksum(target)
+    if pin is not None and actual != pin:
+        raise ValueError(f"Published graph checksum mismatch in {study_id}")
+    restored = nx.read_graphml(target, force_multigraph=True, edge_key_type=str)
+    if not isinstance(restored, nx.MultiDiGraph) or any(
+        restored.graph.get(key) != value for key, value in graph.graph.items()
+    ):
+        raise ValueError("GraphML study metadata mismatch")
+    # Check the independently reconstructed OSM network. Only derived UTM
+    # coordinates can differ by sub-micrometre projection roundoff. Never
+    # approximate source coordinates, road lengths, tags or the artifact digest.
+    if graph.nodes.keys() != restored.nodes.keys():
+        raise ValueError("GraphML node set mismatch")
+    for node, attrs in graph.nodes(data=True):
+        saved = restored.nodes[node]
+        if attrs.keys() != saved.keys() or any(
+            not math.isclose(value, saved[key], rel_tol=0, abs_tol=1e-7)
+            if key in ("x", "y")
+            else value != saved[key]
+            for key, value in attrs.items()
+        ):
+            raise ValueError(f"GraphML changed node {node}")
+    if graph.size() != restored.size() or any(
+        not restored.has_edge(u, v, k) or restored.edges[u, v, k] != data
+        for u, v, k, data in graph.edges(keys=True, data=True)
+    ):
+        raise ValueError("GraphML changed a directed segment")
+    return actual
 
 
 def build(folder: Path, plan: Plan, plan_hash: str) -> Study:
@@ -38,17 +89,7 @@ def build(folder: Path, plan: Plan, plan_hash: str) -> Study:
         osm_path = Path(__file__).resolve().parent / "data" / Path(plan.osm).name
     graph, layers, roads = read_network(osm_path, plan)
     target = folder / "roads.graphml"
-    nx.write_graphml(graph, target)
-    restored = nx.read_graphml(target, force_multigraph=True, edge_key_type=str)
-
-    def edges(g: nx.MultiDiGraph[str]) -> set[tuple[str, str, str, str, float]]:
-        return {
-            (u, v, k, d["segment"], d["length_m"]) for u, v, k, d in g.edges(keys=True, data=True)
-        }
-
-    if not isinstance(restored, nx.MultiDiGraph) or edges(graph) != edges(restored):
-        raise ValueError("GraphML changed a directed segment")
-    files = {target.name: checksum(target)}
+    files = {target.name: publish_graph(target, plan.id, graph)}
     for name, features in layers.items():
         layer = folder / f"{name}.geojson"
         data = {

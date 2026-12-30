@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -145,6 +146,20 @@ def published(db: Path, scene_id: str) -> tuple[Report, Path]:
     )
 
 
+def _finish_inline(db: Path, job: Job) -> Job:
+    if os.environ.get("FLOODLENS_INLINE_WORKER") != "1":
+        return job
+    from ..jobs import work_once
+
+    while True:
+        with connect(db) as conn:
+            row = conn.execute("SELECT * FROM jobs WHERE id=?", (job.id,)).fetchone()
+        if not row or row["state"] not in ("queued", "running"):
+            return Job(**row) if row else job
+        if not work_once(db):
+            return Job(**row)
+
+
 def router(db: Path) -> APIRouter:
     api = APIRouter(
         prefix="/api/v1", responses={n: {"model": Problem} for n in (404, 409, 413, 422)}
@@ -200,11 +215,11 @@ def router(db: Path) -> APIRouter:
         if CUSTOM and radar:
             raise InvalidScene("source_required", "Use the uploaded scene or create another study.")
         if radar:
-            return store(db, study, version, radar.file, acquired, predictor, region)
+            return _finish_inline(db, store(db, study, version, radar.file, acquired, predictor, region))
         if not sample or sample not in TILES:
             raise InvalidScene("unknown_tile", "Choose a listed radar tile.", "sample")
         with approved(sample_name(sample)).open("rb") as file:
-            return store(db, study, version, file, acquired, predictor, region)
+            return _finish_inline(db, store(db, study, version, file, acquired, predictor, region))
 
     @api.get("/runs/{scene_id}")
     @api.get("/scenes/{scene_id}")
