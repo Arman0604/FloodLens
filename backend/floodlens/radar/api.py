@@ -353,8 +353,14 @@ def router(db: Path) -> APIRouter:
             return error(
                 409, "version_mismatch", "The published artifact is missing or changed.", "name"
             )
+        cache_control = "private, max-age=3600" if CUSTOM else "public, max-age=86400, immutable"
         if name == "preview.png":
-            return FileResponse(path, media_type="image/png")
-        return FileResponse(path, media_type="image/tiff", filename=f"{scene_id}-{name}")
+            return FileResponse(path, media_type="image/png", headers={"Cache-Control": cache_control})
+        return FileResponse(
+            path,
+            media_type="image/tiff",
+            filename=f"{scene_id}-{name}",
+            headers={"Cache-Control": cache_control},
+        )
 
     return api

@@ -1,4 +1,5 @@
 import { apiRoot, sceneArtifact } from './studyRouting'
+import { loadCachedLayer, loadCachedSceneJson, preloadImage } from './layerCache'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   Calendar,
@@ -20,7 +21,6 @@ import {
   Waves,
 } from 'lucide-react'
 import L from 'leaflet'
-import type { FeatureCollection } from 'geojson'
 import { eventInventory, eventYear, resolveActiveScene, setActiveScene } from './activeScene'
 import type { components } from './api'
 import type { Study } from './App'
@@ -112,17 +112,27 @@ function Preview({
   const rectsRef = useRef(new Map<Region, L.Rectangle>())
   const placeMarkersRef = useRef(new Map<string, { marker: L.CircleMarker; region?: string | null }>())
   const reportRectRef = useRef<L.Rectangle | null>(null)
-  const [failure, setFailure] = useState(false)
+  const roadsGroupRef = useRef<L.GeoJSON | null>(null)
+  const hospitalsGroupRef = useRef<L.GeoJSON | null>(null)
+  const originsGroupRef = useRef<L.LayerGroup | null>(null)
+  const [overlayError, setOverlayError] = useState('')
+  const [overlayRetry, setOverlayRetry] = useState(0)
+  const [layerError, setLayerError] = useState('')
+  const [layerRetry, setLayerRetry] = useState(0)
+  const [loaded, setLoaded] = useState(0)
   const [opacity, setOpacity] = useState(90)
+  const opacityRef = useRef(90)
   const overlay = useRef<L.ImageOverlay | null>(null)
   const onSelectRef = useRef(onSelectRegion)
   useEffect(() => {
     onSelectRef.current = onSelectRegion
   }, [onSelectRegion])
+  useEffect(() => {
+    opacityRef.current = opacity
+  }, [opacity])
   const geo = study.geography!
 
   useEffect(() => {
-    const abort = new AbortController()
     const frame = toLatLngBounds(geo.bounds)
     const map = L.map(host.current!, {
       preferCanvas: true,
@@ -149,37 +159,42 @@ function Preview({
       weight: 1.5,
       dashArray: '5 4',
     }).addTo(map)
+    originsGroupRef.current = L.layerGroup().addTo(map)
 
-    const layer = (name: string) =>
-      read<FeatureCollection>(apiRoot + '/studies/' + study.id + '/layers/' + name, {
-        signal: abort.signal,
-      })
-    Promise.all([layer('roads'), layer('hospitals')])
+    const observer = new ResizeObserver(() => map.invalidateSize())
+    observer.observe(host.current!)
+    return () => {
+      observer.disconnect()
+      overlay.current = null
+      reportRectRef.current = null
+      roadsGroupRef.current = null
+      hospitalsGroupRef.current = null
+      originsGroupRef.current = null
+      placeMarkersRef.current = new Map()
+      rectsRef.current = new Map()
+      mapRef.current = null
+      map.remove()
+    }
+  }, [study.id, geo])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const abort = new AbortController()
+    setLayerError('')
+    Promise.all([
+      loadCachedLayer(study.id, 'roads', abort.signal),
+      loadCachedLayer(study.id, 'hospitals', abort.signal),
+    ])
       .then(([roads, hospitals]) => {
-        if (abort.signal.aborted) return
-        L.geoJSON(roads, {
+        if (abort.signal.aborted || mapRef.current !== map) return
+        roadsGroupRef.current?.remove()
+        hospitalsGroupRef.current?.remove()
+        roadsGroupRef.current = L.geoJSON(roads, {
           interactive: false,
           style: { color: '#536c89', opacity: 0.52, weight: 1 },
         }).addTo(map)
-        const originMarkers = new Map<string, { marker: L.CircleMarker; region?: string | null }>()
-        for (const o of places.origins) {
-          if (o.lon == null || o.lat == null) continue
-          const marker = L.circleMarker([o.lat, o.lon], {
-            color: 'white',
-            weight: 1.5,
-            fillColor: '#1d4ed8',
-            fillOpacity: 0.95,
-            radius: 5,
-          })
-            .bindTooltip(
-              `${o.name}${o.region ? ' · ' + shortLabels[o.region] : ''}`,
-              { direction: 'top' },
-            )
-            .addTo(map)
-          originMarkers.set(o.id, { marker, region: o.region })
-        }
-        placeMarkersRef.current = originMarkers
-        L.geoJSON(hospitals, {
+        hospitalsGroupRef.current = L.geoJSON(hospitals, {
           pointToLayer: (f, at) =>
             L.circleMarker(at, {
               color: 'white',
@@ -189,31 +204,43 @@ function Preview({
               radius: 7,
             }).bindTooltip(String(f.properties.name), { permanent: true, direction: 'bottom' }),
         }).addTo(map)
+        setLoaded((n) => n + 1)
       })
       .catch(() => {
-        if (!abort.signal.aborted) setFailure(true)
+        if (!abort.signal.aborted) setLayerError('A map layer could not be loaded.')
       })
+    return () => abort.abort()
+  }, [study.id, layerRetry])
 
-    if (report) {
-      const image = L.imageOverlay(
-        sceneArtifact(report.scene_id, 'preview.png'),
-        toLatLngBounds(report.bounds),
-        { className: 'waterPreview', opacity: 0.9 },
-      )
-      image.on('error', () => {
-        if (!abort.signal.aborted) setFailure(true)
+  useEffect(() => {
+    const group = originsGroupRef.current
+    if (!group) return
+    group.clearLayers()
+    const originMarkers = new Map<string, { marker: L.CircleMarker; region?: string | null }>()
+    for (const o of places.origins) {
+      if (o.lon == null || o.lat == null) continue
+      const inArea = selectedRegion === 'full' || o.region === selectedRegion
+      const marker = L.circleMarker([o.lat, o.lon], {
+        color: 'white',
+        weight: 1.5,
+        fillColor: inArea ? '#1d4ed8' : '#94a3b8',
+        fillOpacity: inArea ? 0.95 : 0.45,
+        radius: inArea ? 5 : 4,
       })
-      overlay.current = image.addTo(map)
-      if (report.region !== 'full' && report.region_bounds) {
-        reportRectRef.current = L.rectangle(toLatLngBounds(report.region_bounds), {
-          interactive: false,
-          color: '#007678',
-          weight: 2.5,
-          fill: false,
-        }).addTo(map)
-      }
+        .bindTooltip(
+          `${o.name}${o.region ? ' · ' + shortLabels[o.region] : ''}`,
+          { direction: 'top' },
+        )
+        .addTo(group)
+      originMarkers.set(o.id, { marker, region: o.region })
     }
+    placeMarkersRef.current = originMarkers
+  }, [places, selectedRegion, loaded])
 
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const added: L.Layer[] = []
     const rects = new Map<Region, L.Rectangle>()
     for (const part of regions.filter((r) => r.id !== 'full')) {
       const box = toLatLngBounds(part.bounds)
@@ -226,7 +253,7 @@ function Preview({
       }).addTo(map)
       rect.on('click', () => onSelectRef.current(part.id))
       const topLeft = L.latLng(part.bounds[3], part.bounds[0])
-      L.marker(topLeft, {
+      const tag = L.marker(topLeft, {
         interactive: false,
         icon: L.divIcon({
           className: 'quadrantTag',
@@ -235,22 +262,50 @@ function Preview({
         }),
       }).addTo(map)
       rects.set(part.id, rect)
+      added.push(rect, tag)
     }
     rectsRef.current = rects
-
-    const observer = new ResizeObserver(() => map.invalidateSize())
-    observer.observe(host.current!)
     return () => {
-      abort.abort()
-      observer.disconnect()
-      overlay.current = null
-      reportRectRef.current = null
-      placeMarkersRef.current = new Map()
+      for (const layer of added) layer.remove()
       rectsRef.current = new Map()
-      mapRef.current = null
-      map.remove()
     }
-  }, [study.id, geo, report, regions, places])
+  }, [regions])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const abort = new AbortController()
+    overlay.current?.remove()
+    overlay.current = null
+    reportRectRef.current?.remove()
+    reportRectRef.current = null
+    setOverlayError('')
+    if (!report) return () => abort.abort()
+
+    if (report.region !== 'full' && report.region_bounds) {
+      reportRectRef.current = L.rectangle(toLatLngBounds(report.region_bounds), {
+        interactive: false,
+        color: '#007678',
+        weight: 2.5,
+        fill: false,
+      }).addTo(map)
+    }
+    const bounds = toLatLngBounds(report.bounds)
+    preloadImage(sceneArtifact(report.scene_id, 'preview.png'), abort.signal, 2)
+      .then((resolvedUrl) => {
+        if (abort.signal.aborted || mapRef.current !== map) return
+        const image = L.imageOverlay(resolvedUrl, bounds, {
+          className: 'waterPreview',
+          opacity: opacityRef.current / 100,
+        }).addTo(map)
+        overlay.current = image
+        reportRectRef.current?.bringToFront()
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) setOverlayError('Could not load the water overlay.')
+      })
+    return () => abort.abort()
+  }, [report, overlayRetry])
 
   useEffect(() => {
     overlay.current?.setOpacity(opacity / 100)
@@ -329,7 +384,20 @@ function Preview({
         </div>
       </div>
       <div className="radarMap" ref={host} aria-label={study.name + ' radar preview'} />
-      {failure && <p role="alert">A map layer could not be loaded. Reload this scene.</p>}
+      {(overlayError || layerError) && (
+        <p role="alert">
+          {overlayError || layerError}{' '}
+          <button
+            type="button"
+            onClick={() => {
+              if (overlayError) setOverlayRetry((n) => n + 1)
+              if (layerError) setLayerRetry((n) => n + 1)
+            }}
+          >
+            Retry
+          </button>
+        </p>
+      )}
       {report && report.region !== selectedRegion && (
         <p className="nextRunHint">
           Next run will analyse <b>{activeInfo?.label ?? selectedRegion}</b>. Click Validate and run
@@ -663,9 +731,7 @@ export function Radar({ study }: { study: Study }) {
     const abort = new AbortController()
     setImpact(undefined)
     setImpactError('')
-    read<Impact>(apiRoot + '/scenes/' + ready.scene_id + '/impact?exposure_pct=20', {
-      signal: abort.signal,
-    })
+    loadCachedSceneJson<Impact>('scenes/' + ready.scene_id + '/impact?exposure_pct=20', abort.signal)
       .then((data) => {
         if (!abort.signal.aborted) setImpact(data)
       })
@@ -731,7 +797,7 @@ export function Radar({ study }: { study: Study }) {
           return
         }
         if (selectedEntry?.job.state === 'succeeded' || (!selectedEntry && info.scenes.length > 0)) {
-          const result = await read<Report>(apiRoot + '/scenes/' + selected, { signal: abort.signal })
+          const result = await loadCachedSceneJson<Report>('scenes/' + selected, abort.signal)
           if (result.scene_id !== selected || result.graph_sha256 !== study.geography?.graph_sha256)
             throw new Error('Scene version mismatch.')
           if (!abort.signal.aborted) {
@@ -1069,7 +1135,6 @@ export function Radar({ study }: { study: Study }) {
           )}
         </form>
         <Preview
-          key={ready?.scene_id ?? 'empty'}
           study={study}
           report={ready}
           regions={regions}

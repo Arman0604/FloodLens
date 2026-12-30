@@ -1,7 +1,7 @@
 import { apiRoot, sceneArtifact } from './studyRouting'
+import { loadCachedLayer, loadCachedSceneJson, preloadImage } from './layerCache'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
-import type { FeatureCollection } from 'geojson'
 import {
   ArrowRight,
   Car,
@@ -84,9 +84,16 @@ async function api<T>(path: string, signal: AbortSignal, body?: string): Promise
 }
 
 function useData<T>(path: string, body?: string) {
+  const cacheable =
+    body === undefined &&
+    /^scenes\/[^/]+(\/impact\?exposure_pct=(20|40))?$/.test(path)
   return useRoutingData(
     path && path + (body ?? ''),
-    useCallback((signal: AbortSignal) => api<T>(path, signal, body), [path, body]),
+    useCallback(
+      (signal: AbortSignal) =>
+        cacheable ? loadCachedSceneJson<T>(path, signal) : api<T>(path, signal, body),
+      [path, body, cacheable],
+    ),
   )
 }
 
@@ -133,11 +140,20 @@ function ExposureMap({
   const host = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const lines = useRef(new Map<string, L.Polyline>())
+  const roadsDataRef = useRef(data.roads)
+  const originsLayer = useRef<L.LayerGroup | null>(null)
+  const hospitalsLayer = useRef<L.LayerGroup | null>(null)
+  const regionRectRef = useRef<L.Rectangle | null>(null)
   const disruptionLayer = useRef<L.LayerGroup | null>(null)
   const disruptionRenderer = useRef<L.SVG | null>(null)
   const onSelectRef = useRef(select)
+  const waterRef = useRef(true)
+  const lastFitKey = useRef('')
   const lastFittedSeq = useRef(0)
-  const [error, fail] = useState(false)
+  const [overlayError, setOverlayError] = useState('')
+  const [overlayRetry, setOverlayRetry] = useState(0)
+  const [layerError, setLayerError] = useState('')
+  const [layerRetry, setLayerRetry] = useState(0)
   const [water, showWater] = useState(true)
   const image = useRef<L.ImageOverlay | null>(null)
   const [loaded, setLoaded] = useState(0)
@@ -148,6 +164,12 @@ function ExposureMap({
   useEffect(() => {
     onSelectRef.current = select
   }, [select])
+  useEffect(() => {
+    roadsDataRef.current = data.roads
+  }, [data.roads])
+  useEffect(() => {
+    waterRef.current = water
+  }, [water])
   const frame = useMemo(() => {
     const [x, y, e, n] = study.geography!.bounds
     return L.latLngBounds([y, x], [n, e])
@@ -158,78 +180,108 @@ function ExposureMap({
     return L.latLngBounds([y, x], [n, e])
   }, [data.region, data.region_bounds])
   useEffect(() => {
-    const ctrl = new AbortController()
     const m = L.map(host.current!, { preferCanvas: true, zoomSnap: 0.25, maxZoom: 19, minZoom: 10 })
     map.current = m
     const pane = m.createPane('disruptionPane')
     pane.style.zIndex = '420'
     disruptionRenderer.current = L.svg({ pane: 'disruptionPane' })
+    originsLayer.current = L.layerGroup().addTo(m)
+    hospitalsLayer.current = L.layerGroup().addTo(m)
     disruptionLayer.current = L.layerGroup().addTo(m)
-    const paths = new Map<string, L.Polyline>()
-    lines.current = paths
-    m.fitBounds(regionFrame ?? frame, { padding: [12, 12] })
+    m.fitBounds(frame, { padding: [12, 12] })
     L.control.scale({ imperial: false }).addTo(m)
     m.attributionControl
       .setPrefix(false)
       .addAttribution('© OpenStreetMap contributors · Copernicus')
-    const layer = (name: string) =>
-      api<FeatureCollection>('studies/' + study.id + '/layers/' + name, ctrl.signal)
-    const overlay = L.imageOverlay(
-      sceneArtifact(data.scene_id, 'preview.png'),
-      frame,
-      {
-        opacity: 0.78,
-        className: 'waterPreview',
-      },
-    ).addTo(m)
-    overlay.on('error', () => {
-      if (!ctrl.signal.aborted) fail(true)
-    })
-    image.current = overlay
-    Promise.all([layer('roads'), layer('hospitals')])
+    const observer = new ResizeObserver(() => m.invalidateSize())
+    observer.observe(host.current!)
+    return () => {
+      observer.disconnect()
+      m.remove()
+      map.current = null
+      lines.current = new Map()
+      originsLayer.current = null
+      hospitalsLayer.current = null
+      regionRectRef.current = null
+      disruptionLayer.current = null
+      disruptionRenderer.current = null
+      image.current = null
+      lastFitKey.current = ''
+    }
+  }, [frame, study.id])
+  useEffect(() => {
+    const m = map.current
+    if (!m) return
+    const ctrl = new AbortController()
+    setLayerError('')
+    const paths = new Map<string, L.Polyline>()
+    Promise.all([
+      loadCachedLayer(study.id, 'roads', ctrl.signal),
+      loadCachedLayer(study.id, 'hospitals', ctrl.signal),
+    ])
       .then(([roads, hospitals]) => {
-        if (ctrl.signal.aborted) return
-        L.geoJSON(roads, {
+        if (ctrl.signal.aborted || map.current !== m) return
+        for (const old of lines.current.values()) old.remove()
+        const roadGroup = L.geoJSON(roads, {
           onEachFeature: (f, road) => {
             const id = String(f.id)
-            if (!(road instanceof L.Polyline) || !data.roads[id]) throw new Error('Road mismatch')
+            if (!(road instanceof L.Polyline) || !roadsDataRef.current[id]) return
             paths.set(id, road)
-            if (data.roads[id].state !== 'outside') road.on('click', () => onSelectRef.current(id))
+            road.on('click', () => {
+              if (roadsDataRef.current[id]?.state !== 'outside') onSelectRef.current(id)
+            })
           },
         }).addTo(m)
-        for (const o of places.origins) {
-          if (o.lon == null || o.lat == null) continue
-          const inArea = data.region === 'full' || o.region === data.region
-          L.circleMarker([o.lat, o.lon], {
-            radius: inArea ? 5.5 : 4,
-            fillColor: inArea ? '#1d4ed8' : '#94a3b8',
-            fillOpacity: inArea ? 0.95 : 0.45,
-            color: 'white',
-            weight: 1.5,
-          })
-            .bindTooltip(
-              `${o.name}${o.region ? ' · ' + shortRegion[o.region] : ''}`,
-              { direction: 'top' },
-            )
-            .addTo(m)
+        roadGroup.bringToBack()
+        lines.current = paths
+        hospitalsLayer.current?.clearLayers()
+        if (hospitalsLayer.current) {
+          L.geoJSON(hospitals, {
+            pointToLayer: (f, point) =>
+              L.circleMarker(point, {
+                radius: 7,
+                fillColor: '#005444',
+                fillOpacity: 1,
+                color: 'white',
+                weight: 2,
+              }).bindTooltip(String(f.properties.name), { permanent: true, direction: 'top' }),
+          }).addTo(hospitalsLayer.current)
         }
-        L.geoJSON(hospitals, {
-          pointToLayer: (f, point) =>
-            L.circleMarker(point, {
-              radius: 7,
-              fillColor: '#005444',
-              fillOpacity: 1,
-              color: 'white',
-              weight: 2,
-            }).bindTooltip(String(f.properties.name), { permanent: true, direction: 'top' }),
-        }).addTo(m)
         setLoaded((n) => n + 1)
       })
       .catch(() => {
-        if (!ctrl.signal.aborted) fail(true)
+        if (!ctrl.signal.aborted) setLayerError('Could not load map layers.')
       })
+    return () => ctrl.abort()
+  }, [study.id, layerRetry])
+  useEffect(() => {
+    const group = originsLayer.current
+    if (!group) return
+    group.clearLayers()
+    for (const o of places.origins) {
+      if (o.lon == null || o.lat == null) continue
+      const inArea = data.region === 'full' || o.region === data.region
+      L.circleMarker([o.lat, o.lon], {
+        radius: inArea ? 5.5 : 4,
+        fillColor: inArea ? '#1d4ed8' : '#94a3b8',
+        fillOpacity: inArea ? 0.95 : 0.45,
+        color: 'white',
+        weight: 1.5,
+      })
+        .bindTooltip(
+          `${o.name}${o.region ? ' · ' + shortRegion[o.region] : ''}`,
+          { direction: 'top' },
+        )
+        .addTo(group)
+    }
+  }, [places, data.region, loaded])
+  useEffect(() => {
+    const m = map.current
+    if (!m) return
+    regionRectRef.current?.remove()
+    regionRectRef.current = null
     if (regionFrame) {
-      L.rectangle(regionFrame, {
+      regionRectRef.current = L.rectangle(regionFrame, {
         interactive: false,
         color: '#075af1',
         weight: 2.2,
@@ -237,17 +289,34 @@ function ExposureMap({
         fill: false,
       }).addTo(m)
     }
-    const observer = new ResizeObserver(() => m.invalidateSize())
-    observer.observe(host.current!)
-    return () => {
-      ctrl.abort()
-      observer.disconnect()
-      m.remove()
-      map.current = null
-      disruptionLayer.current = null
-      disruptionRenderer.current = null
+    const fitKey = study.id + '|' + data.region
+    if (lastFitKey.current !== fitKey) {
+      lastFitKey.current = fitKey
+      m.fitBounds(regionFrame ?? frame, { padding: [12, 12] })
     }
-  }, [frame, regionFrame, study.id, data, places])
+  }, [regionFrame, frame, study.id, data.region])
+  useEffect(() => {
+    const m = map.current
+    if (!m) return
+    const ctrl = new AbortController()
+    setOverlayError('')
+    image.current?.remove()
+    image.current = null
+    preloadImage(sceneArtifact(data.scene_id, 'preview.png'), ctrl.signal, 2)
+      .then((resolvedUrl) => {
+        if (ctrl.signal.aborted || map.current !== m) return
+        const overlay = L.imageOverlay(resolvedUrl, frame, {
+          opacity: waterRef.current ? 0.78 : 0,
+          className: 'waterPreview',
+        }).addTo(m)
+        overlay.bringToBack()
+        image.current = overlay
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setOverlayError('Could not load the water overlay.')
+      })
+    return () => ctrl.abort()
+  }, [data.scene_id, frame, overlayRetry])
   useEffect(() => {
     image.current?.setOpacity(water ? 0.78 : 0)
   }, [water, loaded])
@@ -399,7 +468,20 @@ function ExposureMap({
         </button>
       </div>
       <div className="impactMap" ref={host} aria-label="Road exposure map" />
-      {error && <p role="alert">Could not load the overlay. Reload this scene.</p>}
+      {(overlayError || layerError) && (
+        <p role="alert">
+          {overlayError || layerError}{' '}
+          <button
+            type="button"
+            onClick={() => {
+              if (overlayError) setOverlayRetry((n) => n + 1)
+              if (layerError) setLayerRetry((n) => n + 1)
+            }}
+          >
+            Retry
+          </button>
+        </p>
+      )}
       <div className="impactKey">
         {filter ? (
           <span>
@@ -483,8 +565,22 @@ function Review({
   disruption: DisruptionSelection | null
   onClearDisruption: () => void
 }) {
-  const [filter, filterBy] = useState<Category>('')
-  const [changes, change] = useState(new Set<string>())
+  const [filterState, setFilterState] = useState<{ scope: string; value: Category }>({
+    scope: '',
+    value: '',
+  })
+  const [changesState, setChangesState] = useState<{ scope: string; set: Set<string> }>({
+    scope: '',
+    set: new Set<string>(),
+  })
+  const filterScope = data.scene_id
+  const changeScope = data.scene_id + '|' + parent.id + '|' + pct
+  const filter: Category = filterState.scope === filterScope ? filterState.value : ''
+  const changes = useMemo(
+    () => (changesState.scope === changeScope ? changesState.set : new Set<string>()),
+    [changesState, changeScope],
+  )
+  const filterBy = (next: Category) => setFilterState({ scope: filterScope, value: next })
   const closed = useMemo(() => new Set(parent.closed), [parent])
   const inRegionIds = useMemo(
     () => Object.keys(data.roads).filter((s) => data.roads[s].state !== 'outside'),
@@ -514,7 +610,7 @@ function Review({
     const next = new Set(changes)
     if (next.has(selected)) next.delete(selected)
     else next.add(selected)
-    change(next)
+    setChangesState({ scope: changeScope, set: next })
   }
   const network = proposal?.network
   const changed = data.threshold_changes
@@ -823,7 +919,6 @@ function SceneImpact({
       {data ? (
         <>
           <Review
-            key={data.scene_id + parentId + ':' + pct}
             data={data}
             study={study}
             places={places}

@@ -1,0 +1,179 @@
+import { apiRoot } from './studyRouting'
+import type { FeatureCollection } from 'geojson'
+
+const layerCache = new Map<string, Promise<FeatureCollection>>()
+const sceneJsonCache = new Map<string, unknown>()
+const sceneJsonInFlight = new Map<string, Promise<unknown>>()
+const MAX_SCENE_JSON = 12
+
+function withAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise
+  if (signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'))
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new DOMException('Aborted', 'AbortError'))
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      (err) => {
+        signal.removeEventListener('abort', onAbort)
+        reject(err)
+      },
+    )
+  })
+}
+
+async function fetchJsonWithRetry<T>(url: string, retries = 2, timeoutMs = 45000): Promise<T> {
+  let lastError: unknown
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
+      const text = await response.text()
+      let parsed: unknown = null
+      if (text) {
+        try {
+          parsed = JSON.parse(text)
+        } catch {
+          parsed = null
+        }
+      }
+      if (!response.ok) {
+        const obj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
+        const msg =
+          typeof obj?.message === 'string'
+            ? obj.message
+            : typeof obj?.detail === 'string'
+              ? obj.detail
+              : ''
+        const err = new Error(msg || `Request failed (${response.status}).`)
+        if (response.status >= 500 && response.status < 600 && attempt < retries) {
+          lastError = err
+          await new Promise((r) => setTimeout(r, 400 * (attempt + 1)))
+          continue
+        }
+        throw err
+      }
+      if (parsed === null) throw new Error('Received an invalid response from the server.')
+      return parsed as T
+    } catch (err) {
+      lastError = err
+      const retryable =
+        attempt < retries &&
+        (err instanceof TypeError ||
+          (err instanceof DOMException && err.name === 'TimeoutError'))
+      if (retryable) {
+        await new Promise((r) => setTimeout(r, 400 * (attempt + 1)))
+        continue
+      }
+      throw err
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Request failed.')
+}
+
+export function loadCachedLayer(
+  studyId: string,
+  name: string,
+  signal?: AbortSignal,
+): Promise<FeatureCollection> {
+  const url = apiRoot + '/studies/' + encodeURIComponent(studyId) + '/layers/' + encodeURIComponent(name)
+  let shared = layerCache.get(url)
+  if (!shared) {
+    shared = fetchJsonWithRetry<FeatureCollection>(url, 2, 45000).catch((err) => {
+      layerCache.delete(url)
+      throw err
+    })
+    layerCache.set(url, shared)
+  }
+  return withAbort(shared, signal)
+}
+
+export function loadCachedSceneJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const url = apiRoot + '/' + path
+  if (sceneJsonCache.has(url)) {
+    const hit = sceneJsonCache.get(url) as T
+    // Refresh LRU position.
+    sceneJsonCache.delete(url)
+    sceneJsonCache.set(url, hit)
+    return withAbort(Promise.resolve(hit), signal)
+  }
+  let shared = sceneJsonInFlight.get(url) as Promise<T> | undefined
+  if (!shared) {
+    shared = fetchJsonWithRetry<T>(url, 2, 90000)
+      .then((value) => {
+        sceneJsonInFlight.delete(url)
+        sceneJsonCache.set(url, value)
+        while (sceneJsonCache.size > MAX_SCENE_JSON) {
+          const oldest = sceneJsonCache.keys().next().value
+          if (oldest === undefined) break
+          sceneJsonCache.delete(oldest)
+        }
+        return value
+      })
+      .catch((err) => {
+        sceneJsonInFlight.delete(url)
+        throw err
+      })
+    sceneJsonInFlight.set(url, shared)
+  }
+  return withAbort(shared, signal)
+}
+
+export function preloadImage(url: string, signal?: AbortSignal, retries = 2): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let timer: number | undefined
+    let img: HTMLImageElement | null = null
+    let settled = false
+
+    const cleanup = () => {
+      if (timer !== undefined) clearTimeout(timer)
+      if (img) {
+        img.onload = null
+        img.onerror = null
+      }
+      signal?.removeEventListener('abort', onAbort)
+    }
+
+    const onAbort = () => {
+      if (settled) return
+      settled = true
+      cleanup()
+      reject(new DOMException('Aborted', 'AbortError'))
+    }
+
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'))
+      return
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+
+    const attemptLoad = (attempt: number) => {
+      if (settled) return
+      const target =
+        attempt === 0 ? url : url + (url.includes('?') ? '&' : '?') + 'retry=' + attempt
+      const next = new Image()
+      img = next
+      next.onload = () => {
+        if (settled) return
+        settled = true
+        cleanup()
+        resolve(target)
+      }
+      next.onerror = () => {
+        if (settled) return
+        if (attempt < retries) {
+          timer = window.setTimeout(() => attemptLoad(attempt + 1), 450 * (attempt + 1))
+        } else {
+          settled = true
+          cleanup()
+          reject(new Error('Overlay image failed to load.'))
+        }
+      }
+      next.src = target
+    }
+
+    attemptLoad(0)
+  })
+}

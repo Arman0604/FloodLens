@@ -60,7 +60,12 @@ def routes(path: Path) -> APIRouter:
                 409, "version_mismatch", "Layer does not match this study version.", "layer"
             )
         if bbox is None:
-            return Response(data, media_type="application/json")
+            cache_control = (
+                "private, max-age=300" if study_id.startswith("custom-") else "public, max-age=3600"
+            )
+            return Response(
+                data, media_type="application/json", headers={"Cache-Control": cache_control}
+            )
         try:
             w, s, e, n = map(float, bbox.split(","))
             if not (-180 <= w < e <= 180 and -90 <= s < n <= 90):

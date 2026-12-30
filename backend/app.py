@@ -19,6 +19,39 @@ from starlette.routing import Mount
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 
+def _link_or_copy(src: Path, dst: Path) -> None:
+    try:
+        os.symlink(src, dst)
+        if dst.is_file():
+            return
+        dst.unlink(missing_ok=True)
+    except OSError:
+        pass
+    shutil.copy2(src, dst)
+
+
+def _seed_workspace(seed_sub: Path, target_dir: Path) -> None:
+    """Copy only the writable SQLite DB and symlink immutable prepared/scene files."""
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for item in seed_sub.iterdir():
+        dest = target_dir / item.name
+        if item.is_file():
+            if not dest.exists():
+                shutil.copy2(item, dest)
+        elif item.is_dir():
+            dest.mkdir(parents=True, exist_ok=True)
+            for root, dirs, files in os.walk(item):
+                rel = Path(root).relative_to(item)
+                out_dir = dest / rel
+                out_dir.mkdir(parents=True, exist_ok=True)
+                for d in dirs:
+                    (out_dir / d).mkdir(parents=True, exist_ok=True)
+                for f in files:
+                    dst_file = out_dir / f
+                    if not dst_file.exists():
+                        _link_or_copy(Path(root) / f, dst_file)
+
+
 def study_app(expected: str, path: Path) -> ASGIApp:
     # Each process imports its own settings, graph, presets, CRS and caches.
     # Bind the platform-specific GraphML digest before importing its consumers.
@@ -36,8 +69,7 @@ def study_app(expected: str, path: Path) -> ASGIApp:
         else None
     )
     if seed_sub and (seed_sub / "floodlens.sqlite3").is_file() and not path.is_file():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(seed_sub, path.parent, dirs_exist_ok=True)
+        _seed_workspace(seed_sub, path.parent)
 
     migrate(path)
     # Docker builds both immutable networks ahead of time. Only databases and

@@ -1,9 +1,9 @@
-import { apiRoot } from './studyRouting'
 import L from 'leaflet'
 import { sections, type Crossing } from './routeLevels'
 import type { Feature, Geometry } from 'geojson'
 import type { components } from './api'
 import { comparisonKey, routeGroups, type Comparison, type RouteDisplay } from './planner'
+import { loadCachedLayer } from './layerCache'
 
 export type Geo = components['schemas']['Geography']
 export const layerNames = {
@@ -70,11 +70,7 @@ export async function loadVectors(id: string, signal: AbortSignal) {
             }),
           )
         }
-        const res = await fetch(apiRoot + '/studies/' + encodeURIComponent(id) + '/layers/' + key, {
-          signal,
-        })
-        if (!res.ok) throw new Error('Layer unavailable')
-        const data: components['schemas']['Collection'] = await res.json()
+        const data = (await loadCachedLayer(id, key, signal)) as unknown as components['schemas']['Collection']
         if (data.study !== id || data.type !== 'FeatureCollection') throw new Error('Wrong study')
         return (data.features as unknown as Item[]).map((feature): Entry => {
           const bridge = feature.properties.bridge
