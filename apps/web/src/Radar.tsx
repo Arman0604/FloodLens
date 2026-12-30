@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 import L from 'leaflet'
 import type { FeatureCollection } from 'geojson'
-import { eventInventory, eventYear, getActiveScene, setActiveScene } from './activeScene'
+import { eventInventory, eventYear, resolveActiveScene, setActiveScene } from './activeScene'
 import type { components } from './api'
 import type { Study } from './App'
 import './radar.css'
@@ -387,7 +387,7 @@ function RadarTopMetrics({
         <a
           className="radarOpenImpactBtn"
           href={'#impact?scene=' + report.scene_id}
-          onClick={() => setActiveScene(studyId, report.scene_id)}
+          onClick={() => setActiveScene(studyId, report.scene_id, report.header)}
         >
           <ExternalLink size={16} aria-hidden="true" />
           <span>Open Impact analysis</span>
@@ -582,7 +582,7 @@ function CompareDetectors({
                     <button
                       type="button"
                       onClick={() => {
-                        setActiveScene(studyId, r.scene_id)
+                        setActiveScene(studyId, r.scene_id, r.header)
                         select(r.scene_id)
                       }}
                     >
@@ -593,7 +593,7 @@ function CompareDetectors({
                   <td>{number(r.new_water_cells)} cells</td>
                   <td>{r.water_iou == null ? 'Unlabelled' : r.water_iou.toFixed(3)}</td>
                   <td>
-                    <a href={'#impact?scene=' + r.scene_id} onClick={() => setActiveScene(studyId, r.scene_id)}>
+                    <a href={'#impact?scene=' + r.scene_id} onClick={() => setActiveScene(studyId, r.scene_id, r.header)}>
                       View impact
                     </a>
                   </td>
@@ -673,12 +673,9 @@ export function Radar({ study }: { study: Study }) {
         const info = eventInventory(await read<Inventory>(url, { signal: abort.signal }))
         if (abort.signal.aborted) return
         setInventory(info)
-        const remembered = getActiveScene(study.id)
-        const completed = info.scenes.filter((s) => s.job.state === 'succeeded')
         const active =
           info.scenes.find((s) => s.job.id === selected) ??
-          completed.find((s) => s.job.id === remembered) ??
-          completed.find((s) => s.header.tile?.startsWith(prefix)) ??
+          resolveActiveScene(study.id, info.scenes) ??
           info.scenes[0]
         if (!selected) {
           const lastTile = active?.header.tile
@@ -692,7 +689,8 @@ export function Radar({ study }: { study: Study }) {
           if (active) chooseDetector(active.header.predictor)
           acquire(info.acquired)
           if (active) {
-            if (active.job.state === 'succeeded') setActiveScene(study.id, active.job.id)
+            if (active.job.state === 'succeeded')
+              setActiveScene(study.id, active.job.id, active.header)
             select(active.job.id)
           }
           return
@@ -702,7 +700,7 @@ export function Radar({ study }: { study: Study }) {
           if (result.scene_id !== selected || result.graph_sha256 !== study.geography?.graph_sha256)
             throw new Error('Scene version mismatch.')
           if (!abort.signal.aborted) {
-            setActiveScene(study.id, result.scene_id)
+            setActiveScene(study.id, result.scene_id, result.header)
             setReport(prev => prev?.scene_id === result.scene_id ? prev : result)
             if (study.id.startsWith('custom-') && info.scenes.some(s => ['queued','running'].includes(s.job.state)))
               timer = window.setTimeout(load, 4500)
@@ -739,7 +737,14 @@ export function Radar({ study }: { study: Study }) {
       body.append('region', region)
       body.append('graph_sha256', study.geography!.graph_sha256)
       const result = await read<Job>(url, { method: 'POST', body })
-      if (result.state === 'succeeded') setActiveScene(study.id, result.id)
+      if (result.state === 'succeeded') {
+        setActiveScene(study.id, result.id, {
+          region,
+          predictor: detector,
+          acquired: local ? sampleDate : date,
+          tile: local ? sample : null,
+        })
+      }
       select(result.id)
     } catch (e) {
       fail(e instanceof Error ? e.message : 'Upload failed.')
@@ -758,16 +763,20 @@ export function Radar({ study }: { study: Study }) {
     fail('')
     if (!inventory) return
     const targetDate = local ? sampleDate : date
-    const match = inventory.scenes.find(
+    const inRegion = inventory.scenes.filter(
       ({ job: j, header: h }) =>
         j.state === 'succeeded' &&
         h.region === next &&
-        h.predictor === detector &&
         h.acquired === targetDate &&
         (local ? h.tile === sample : Boolean(ready) && h.sha256 === ready?.header.sha256),
     )
+    const match =
+      inRegion.find((s) => s.header.predictor === detector) ??
+      inRegion.find((s) => s.header.predictor === 'assam-unet-4-v1') ??
+      inRegion[0]
     if (match) {
-      setActiveScene(study.id, match.job.id)
+      chooseDetector(match.header.predictor)
+      setActiveScene(study.id, match.job.id, match.header)
       select(match.job.id)
     }
   }
@@ -952,7 +961,8 @@ export function Radar({ study }: { study: Study }) {
                     chooseRegion(match.header.region)
                     chooseDetector(match.header.predictor)
                     if (match.header.tile) pick(match.header.tile)
-                    if (match.job.state === 'succeeded') setActiveScene(study.id, nextId)
+                    if (match.job.state === 'succeeded')
+                      setActiveScene(study.id, nextId, match.header)
                   }
                   select(nextId)
                   fail('')
@@ -970,7 +980,7 @@ export function Radar({ study }: { study: Study }) {
                 <a
                   className="sceneImpact"
                   href={'#impact?scene=' + ready.scene_id}
-                  onClick={() => setActiveScene(study.id, ready.scene_id)}
+                  onClick={() => setActiveScene(study.id, ready.scene_id, ready.header)}
                 >
                   Review road impact <ChevronRight size={14} />
                 </a>

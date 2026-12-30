@@ -21,9 +21,17 @@ export function eventInventory(source: Inventory): Inventory {
   }
 }
 
-let temporaryScene: { studyId: string; sceneId: string } | undefined
+type SceneMeta = {
+  region?: string
+  predictor?: string
+  acquired?: string
+  tile?: string | null
+}
+
+let temporaryScene: { studyId: string; sceneId: string; meta?: SceneMeta } | undefined
 
 const keyFor = (studyId: string) => 'floodlens.scene.' + studyId + (eventYear ? '.' + eventYear : '')
+const metaKeyFor = (studyId: string) => keyFor(studyId) + '.meta'
 
 export function getActiveScene(studyId: string): string {
   if (studyId.startsWith('custom-'))
@@ -35,21 +43,36 @@ export function getActiveScene(studyId: string): string {
   }
 }
 
-export function setActiveScene(studyId: string, sceneId: string): void {
+export function getActiveSceneMeta(studyId: string): SceneMeta | undefined {
+  if (studyId.startsWith('custom-'))
+    return temporaryScene?.studyId === studyId ? temporaryScene.meta : undefined
   try {
-    if (studyId.startsWith('custom-')) temporaryScene = { studyId, sceneId }
-    else localStorage.setItem(keyFor(studyId), sceneId)
+    const raw = localStorage.getItem(metaKeyFor(studyId))
+    return raw ? (JSON.parse(raw) as SceneMeta) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+export function setActiveScene(studyId: string, sceneId: string, meta?: SceneMeta): void {
+  try {
+    if (studyId.startsWith('custom-')) temporaryScene = { studyId, sceneId, meta }
+    else {
+      localStorage.setItem(keyFor(studyId), sceneId)
+      if (meta) localStorage.setItem(metaKeyFor(studyId), JSON.stringify(meta))
+    }
   } catch {
     // Ignore storage errors (private browsing / quota).
   }
   window.dispatchEvent(new CustomEvent('floodlens:scene', { detail: { studyId, sceneId } }))
 }
 
-export function resolveActiveScene<T extends { job: { id: string; state: string } }>(
-  studyId: string,
-  scenes: T[],
-  explicit?: string | null,
-): T | undefined {
+export function resolveActiveScene<
+  T extends {
+    job: { id: string; state: string }
+    header?: { region?: string; predictor?: string; acquired?: string; tile?: string | null }
+  },
+>(studyId: string, scenes: T[], explicit?: string | null): T | undefined {
   const completed = scenes.filter((s) => s.job.state === 'succeeded')
   if (explicit) {
     const matched = completed.find((s) => s.job.id === explicit)
@@ -59,6 +82,24 @@ export function resolveActiveScene<T extends { job: { id: string; state: string 
   if (saved) {
     const matched = completed.find((s) => s.job.id === saved)
     if (matched) return matched
+  }
+  // If a previously saved dynamic scene ID disappeared after a container restart
+  // or redeploy, keep the user's selected region instead of silently reverting to full.
+  const meta = getActiveSceneMeta(studyId)
+  if (meta?.region) {
+    const byRegion = completed.filter((s) => s.header?.region === meta.region)
+    if (byRegion.length) {
+      return (
+        byRegion.find(
+          (s) =>
+            (!meta.predictor || s.header?.predictor === meta.predictor) &&
+            (!meta.acquired || s.header?.acquired === meta.acquired) &&
+            (!meta.tile || s.header?.tile === meta.tile),
+        ) ??
+        byRegion.find((s) => !meta.acquired || s.header?.acquired === meta.acquired) ??
+        byRegion[0]
+      )
+    }
   }
   return completed[0]
 }

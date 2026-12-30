@@ -38,3 +38,27 @@ it('keeps a custom scene in memory only for its own session', () => {
   expect(getActiveScene('custom-next')).toBe('')
   expect(localStorage.length).toBe(0)
 })
+
+it('keeps the selected region when a saved scene ID disappears after restart', () => {
+  const scenes = [
+    { job: { id: 'full-1', state: 'succeeded' }, header: { region: 'full', predictor: 'assam-unet-4-v1', acquired: '2016-08-12', tile: 'Nagaon_20160812' } },
+    { job: { id: 'nw-base', state: 'succeeded' }, header: { region: 'nw', predictor: 'baseline', acquired: '2016-08-12', tile: 'Nagaon_20160812' } },
+    { job: { id: 'nw-unet', state: 'succeeded' }, header: { region: 'nw', predictor: 'assam-unet-4-v1', acquired: '2016-08-12', tile: 'Nagaon_20160812' } },
+  ]
+  setActiveScene('nagaon-v1', 'expired-old-nw-id', {
+    region: 'nw',
+    predictor: 'assam-unet-4-v1',
+    acquired: '2016-08-12',
+    tile: 'Nagaon_20160812',
+  })
+  expect(resolveActiveScene('nagaon-v1', scenes)?.job.id).toBe('nw-unet')
+
+  // Even if the exact predictor isn't seeded, preserve the selected quadrant instead of reverting to full.
+  setActiveScene('nagaon-v1', 'expired-nested-nw-id', {
+    region: 'nw',
+    predictor: 'assam-nested-v3',
+    acquired: '2016-08-12',
+    tile: 'Nagaon_20160812',
+  })
+  expect(resolveActiveScene('nagaon-v1', scenes)?.header?.region).toBe('nw')
+})

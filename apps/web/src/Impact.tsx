@@ -894,8 +894,9 @@ export function ImpactPage({ study, initial }: { study: Study; initial: string |
               value={scene.job.id}
               onChange={(e) => {
                 const id = e.target.value
+                const picked = completed.find((s) => s.job.id === id)
                 window.location.hash = 'impact?scene=' + id
-                setActiveScene(study.id, id)
+                setActiveScene(study.id, id, picked?.header)
               }}
             >
               {completed.filter((s) =>
