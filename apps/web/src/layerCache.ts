@@ -131,6 +131,87 @@ export function loadCachedLayer(
   return withAbort(shared, signal)
 }
 
+export function peekCachedSceneJson<T>(path: string): T | undefined {
+  const url = apiRoot + '/' + path
+  return sceneJsonCache.get(url) as T | undefined
+}
+
+const inventoryCache = new Map<string, unknown>()
+const inventoryInFlight = new Map<string, Promise<unknown>>()
+const catalogCache = new Map<string, unknown>()
+const catalogInFlight = new Map<string, Promise<unknown>>()
+const experimentsCache = new Map<string, unknown>()
+
+export function peekCachedInventory<T>(studyId: string): T | undefined {
+  return inventoryCache.get(apiRoot + '|' + studyId) as T | undefined
+}
+
+export function invalidateInventoryCache(studyId: string): void {
+  inventoryCache.delete(apiRoot + '|' + studyId)
+}
+
+export function loadCachedInventory<T>(
+  studyId: string,
+  signal?: AbortSignal,
+  force = false,
+): Promise<T> {
+  const key = apiRoot + '|' + studyId
+  if (!force && inventoryCache.has(key)) {
+    return withAbort(Promise.resolve(inventoryCache.get(key) as T), signal)
+  }
+  const url = apiRoot + '/studies/' + encodeURIComponent(studyId) + '/scenes'
+  let shared = !force ? (inventoryInFlight.get(key) as Promise<T> | undefined) : undefined
+  if (!shared) {
+    shared = fetchJsonWithRetry<T>(url, {}, { retries: 2, timeoutMs: 45000 })
+      .then((value) => {
+        inventoryInFlight.delete(key)
+        inventoryCache.set(key, value)
+        return value
+      })
+      .catch((err) => {
+        inventoryInFlight.delete(key)
+        throw err
+      })
+    inventoryInFlight.set(key, shared)
+  }
+  return withAbort(shared, signal)
+}
+
+export function peekCachedCatalog<T>(studyId: string): T | undefined {
+  return catalogCache.get(apiRoot + '|' + studyId) as T | undefined
+}
+
+export function loadCachedCatalog<T>(studyId: string, signal?: AbortSignal): Promise<T> {
+  const key = apiRoot + '|' + studyId
+  if (catalogCache.has(key)) {
+    return withAbort(Promise.resolve(catalogCache.get(key) as T), signal)
+  }
+  const url = apiRoot + '/scenarios?study_id=' + encodeURIComponent(studyId)
+  let shared = catalogInFlight.get(key) as Promise<T> | undefined
+  if (!shared) {
+    shared = fetchJsonWithRetry<T>(url, {}, { retries: 2, timeoutMs: 45000 })
+      .then((value) => {
+        catalogInFlight.delete(key)
+        catalogCache.set(key, value)
+        return value
+      })
+      .catch((err) => {
+        catalogInFlight.delete(key)
+        throw err
+      })
+    catalogInFlight.set(key, shared)
+  }
+  return withAbort(shared, signal)
+}
+
+export function peekCachedExperiments<T>(): T | undefined {
+  return experimentsCache.get(apiRoot) as T | undefined
+}
+
+export function setCachedExperiments<T>(value: T): void {
+  experimentsCache.set(apiRoot, value)
+}
+
 export function loadCachedSceneJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const url = apiRoot + '/' + path
   if (sceneJsonCache.has(url)) {

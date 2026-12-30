@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from time import monotonic
 from typing import Any
@@ -16,7 +17,7 @@ from ..graph.adapter import STUDY
 from ..models import Job
 from ..radar.profile import InvalidScene
 from .archive import history, publish, read_report, replay_case
-from .runner import run, sources
+from .runner import RULES, run, sources
 
 
 class Experiment(BaseModel):
@@ -26,6 +27,20 @@ class Experiment(BaseModel):
 
 
 def submit(db: Path, request: Experiment) -> Job:
+    if os.environ.get("FLOODLENS_INLINE_WORKER") == "1" and not request.previous:
+        for report_id in history(db):
+            try:
+                saved = read_report(db, report_id)
+            except (InvalidScene, OSError, ValueError):
+                continue
+            if saved.get("seed") == request.seed and saved.get("policy") == RULES:
+                with connect(db) as conn:
+                    existing_job = conn.execute(
+                        "SELECT * FROM jobs WHERE study_id=? AND kind='stress' AND state='succeeded' ORDER BY rowid DESC LIMIT 1",
+                        (STUDY,),
+                    ).fetchone()
+                if existing_job:
+                    return Job(**existing_job)
     if request.previous:
         old = read_report(db, request.previous)
         scenes = {v["tile"]: v["scene_id"] for v in old["views"]}
@@ -51,7 +66,18 @@ def submit(db: Path, request: Experiment) -> Job:
             "INSERT INTO experiment_inputs(job_id,scenes,seed,previous) VALUES(?,?,?,?)",
             (key, json.dumps(scenes), seed, request.previous),
         )
-        return Job(**conn.execute("SELECT * FROM jobs WHERE id=?", (key,)).fetchone())
+        job = Job(**conn.execute("SELECT * FROM jobs WHERE id=?", (key,)).fetchone())
+    if os.environ.get("FLOODLENS_INLINE_WORKER") == "1":
+        from ..jobs import claim
+
+        claimed = claim(db)
+        if claimed and claimed.id == job.id:
+            process(db, claimed)
+        with connect(db) as conn:
+            done = conn.execute("SELECT * FROM jobs WHERE id=?", (job.id,)).fetchone()
+        if done:
+            return Job(**done)
+    return job
 
 
 def process(db: Path, job: Job) -> None:

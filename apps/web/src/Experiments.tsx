@@ -1,5 +1,11 @@
 import { apiRoot } from './studyRouting'
-import { fetchJsonWithRetry } from './layerCache'
+import {
+  fetchJsonWithRetry,
+  loadCachedSceneJson,
+  peekCachedExperiments,
+  peekCachedSceneJson,
+  setCachedExperiments,
+} from './layerCache'
 import { useCallback, useEffect, useState } from 'react'
 import {
   ChartNoAxesColumn,
@@ -68,6 +74,10 @@ function Details({ row, access }: { row: Row; access: boolean }) {
 
 function Results({ data, bengal }: { data: Report, bengal: boolean }) {
   const custom = data.views[0]?.tile.startsWith('Custom_')
+  const agreement =
+    bengal ||
+    Boolean(custom) ||
+    String((data as { policy?: { version?: string } }).policy?.version ?? '').includes('agreement')
   const [view, switchView] = useState(data.views.length - 1)
   const [kind, change] = useState('clean')
   const [model, pick] = useState('baseline')
@@ -80,7 +90,7 @@ function Results({ data, bengal }: { data: Report, bengal: boolean }) {
       <div className="expBar">
         <div className="expCardTitle">
           <h2><Layers size={19} aria-hidden="true" />Detector Comparison</h2>
-          <p>{current.event} · {data.views.length} {custom ? 'whole-area scan' : bengal ? 'whole-area scans' : 'views of one labelled area'} · Seed {data.seed}</p>
+          <p>{current.event} · {data.views.length} {custom ? 'whole-area scan' : agreement ? 'whole-area scans' : 'views of one labelled area'} · Seed {data.seed}</p>
         </div>
       </div>
       <div className="expBar expControlsBar">
@@ -93,7 +103,7 @@ function Results({ data, bengal }: { data: Report, bengal: boolean }) {
       <div className="expStats">
         <div className="expStatCard">
           <span className="expStatIcon"><LayoutGrid size={19} aria-hidden="true" /></span>
-          <div><span>{custom || bengal ? 'Reference cells' : 'Labelled cells'}</span><b>{fmt(selected.cells)}</b></div>
+          <div><span>{agreement ? 'Reference cells' : 'Labelled cells'}</span><b>{fmt(selected.cells)}</b></div>
         </div>
         <div className="expStatCard expStatExcluded">
           <span className="expStatIcon"><Trash2 size={19} aria-hidden="true" /></span>
@@ -133,12 +143,19 @@ function Results({ data, bengal }: { data: Report, bengal: boolean }) {
 }
 
 export function Experiments({ bengal, custom, hasHospital }: { bengal: boolean; custom?: string; hasHospital: boolean }) {
-  const [index, update] = useState<Schema['Reports']>()
+  const [index, update] = useState<Schema['Reports'] | undefined>(() =>
+    peekCachedExperiments<Schema['Reports']>(),
+  )
   const [sending, send] = useState(false)
   const [error, fail] = useState('')
   const id = index?.ids[0] || ''
-  const report = useRoutingData(id, useCallback((signal: AbortSignal) =>
-    api<Report>('/' + id, signal), [id]))
+  const reportState = useRoutingData(
+    id,
+    useCallback((signal: AbortSignal) => loadCachedSceneJson<Report>('experiments/' + id, signal), [id]),
+  )
+  const reportValue =
+    reportState.value ?? (id ? peekCachedSceneJson<Report>('experiments/' + id) : undefined)
+  const report = { ...reportState, value: reportValue }
   const job = index?.current
   const active = job?.state === 'running' || job?.state === 'queued'
   useEffect(() => {
@@ -148,6 +165,7 @@ export function Experiments({ bengal, custom, hasHospital }: { bengal: boolean; 
       try {
         const list = await api<Schema['Reports']>('', ctrl.signal)
         if (!ctrl.signal.aborted) {
+          setCachedExperiments(list)
           update(list)
           if (list.current && ['running','queued'].includes(list.current.state)) timer = window.setTimeout(refresh, 3000)
         }

@@ -1,5 +1,15 @@
 import { apiRoot, sceneArtifact } from './studyRouting'
-import { fetchJsonWithRetry, loadCachedLayer, loadCachedSceneJson, preloadImage } from './layerCache'
+import {
+  fetchJsonWithRetry,
+  loadCachedCatalog,
+  loadCachedInventory,
+  loadCachedLayer,
+  loadCachedSceneJson,
+  peekCachedCatalog,
+  peekCachedInventory,
+  peekCachedSceneJson,
+  preloadImage,
+} from './layerCache'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import {
@@ -76,7 +86,7 @@ function useData<T>(path: string, body?: string) {
   const cacheable =
     body === undefined &&
     /^scenes\/[^/]+(\/impact\?exposure_pct=(20|40))?$/.test(path)
-  return useRoutingData(
+  const state = useRoutingData(
     path && path + (body ?? ''),
     useCallback(
       (signal: AbortSignal) =>
@@ -84,6 +94,8 @@ function useData<T>(path: string, body?: string) {
       [path, body, cacheable],
     ),
   )
+  const warm = cacheable && path ? peekCachedSceneJson<T>(path) : undefined
+  return state.value !== undefined || state.error ? state : { ...state, value: warm }
 }
 
 const percent = (x: number | null) => (x == null ? 'Unknown' : (100 * x).toFixed(1) + '%')
@@ -987,8 +999,28 @@ export function ImpactPage({ study, initial }: { study: Study; initial: string |
       window.removeEventListener('storage', bump)
     }
   }, [])
-  const scenes = useData<Schema['Inventory']>('studies/' + study.id + '/scenes')
-  const catalog = useData<Schema['Catalog']>('scenarios?study_id=' + study.id)
+  const scenesState = useRoutingData(
+    'inv|' + study.id,
+    useCallback(
+      (signal: AbortSignal) => loadCachedInventory<Schema['Inventory']>(study.id, signal),
+      [study.id],
+    ),
+  )
+  const catalogState = useRoutingData(
+    'cat|' + study.id,
+    useCallback(
+      (signal: AbortSignal) => loadCachedCatalog<Schema['Catalog']>(study.id, signal),
+      [study.id],
+    ),
+  )
+  const scenes = {
+    ...scenesState,
+    value: scenesState.value ?? peekCachedInventory<Schema['Inventory']>(study.id),
+  }
+  const catalog = {
+    ...catalogState,
+    value: catalogState.value ?? peekCachedCatalog<Schema['Catalog']>(study.id),
+  }
   const completed = useMemo(
     () =>
       scenes.value

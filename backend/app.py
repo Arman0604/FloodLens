@@ -39,6 +39,8 @@ def _seed_workspace(seed_sub: Path, target_dir: Path) -> None:
             if not dest.exists():
                 shutil.copy2(item, dest)
         elif item.is_dir():
+            # archive.py rejects symlinks on experiment JSON reports, so copy those directly.
+            copy_real = item.name == "experiments"
             dest.mkdir(parents=True, exist_ok=True)
             for root, dirs, files in os.walk(item):
                 rel = Path(root).relative_to(item)
@@ -49,7 +51,10 @@ def _seed_workspace(seed_sub: Path, target_dir: Path) -> None:
                 for f in files:
                     dst_file = out_dir / f
                     if not dst_file.exists():
-                        _link_or_copy(Path(root) / f, dst_file)
+                        if copy_real:
+                            shutil.copy2(Path(root) / f, dst_file)
+                        else:
+                            _link_or_copy(Path(root) / f, dst_file)
 
 
 def study_app(expected: str, path: Path) -> ASGIApp:

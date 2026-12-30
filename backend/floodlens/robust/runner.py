@@ -21,13 +21,18 @@ from ..prepare import checksum
 from ..radar.api import published
 from ..radar.dual import score
 from ..radar.grid import Grid, grid
-from ..radar.profile import WARNING, local_env
+from ..radar.profile import RAW, WARNING, local_env
 from .failures import access_states, witness
 from .metrics import VARIANTS, States, compare, perturb, ratio, transitions, water
+
+HOSTED_ASSAM = not BENGAL and not CUSTOM and not (RAW / "India_285297_S1Hand.tif").is_file()
+AGREEMENT_MODE = BENGAL or HOSTED_ASSAM
 
 TILES = (
     {"Canning_20200531": "gamma0", "Canning_20200525": "gamma0"}
     if BENGAL
+    else {"Nagaon_20220618": "gamma0", "Nagaon_20160812": "gamma0"}
+    if HOSTED_ASSAM
     else {"India_285297": "sigma0", "Nagaon_20160812": "gamma0"}
 )
 if CUSTOM:
@@ -37,6 +42,8 @@ RULES: dict[str, Any] = dict(
     if CUSTOM
     else "canning-agreement-v1"
     if BENGAL
+    else "nagaon-agreement-v1"
+    if HOSTED_ASSAM
     else "nagaon-stress-v1",
     graph=GRAPH,
     routing=POLICY,
@@ -88,7 +95,7 @@ def read(db: Path, snap: Snapshot, tile: str, uid: str) -> Scene:
         or report.header.tile != tile
         or report.header.predictor != "baseline"
         or report.grid != grid(geo.bounds)
-        or (not CUSTOM and not BENGAL and not report.labelled_cells)
+        or (not CUSTOM and not AGREEMENT_MODE and not report.labelled_cells)
         or report.threshold_db is None
     ):
         raise ValueError("Development scene or graph mismatch")
@@ -107,7 +114,7 @@ def read(db: Path, snap: Snapshot, tile: str, uid: str) -> Scene:
                 raise ValueError("Development grid mismatch")
             return src.read() if name == "radar.tif" else src.read(1)
 
-    comparison_mask = "water.tif" if BENGAL or not report.labelled_cells else "labels.tif"
+    comparison_mask = "water.tif" if AGREEMENT_MODE or not report.labelled_cells else "labels.tif"
     raw, ref, labels = array("radar.tif"), array("reference.tif"), array(comparison_mask)
     return Scene(
         raw,
@@ -253,6 +260,11 @@ def run(
             "Models trained in Assam are applied without local calibration. Access is simulated.",
         ]
         if BENGAL
+        else [
+            "Independent hand labels are not bundled in this hosted deployment. Scores measure agreement with the clean VV/VH threshold mask on the 2016 and 2022 Nagaon RTC scans, not accuracy.",
+            "Road and access references are simulations. Water agreement cannot establish travel safety or access accuracy.",
+        ]
+        if HOSTED_ASSAM
         else [
             "One 2016 Assam event, two views of one labelled area. No independent 2022 labels.",
             "The Phase 7 spatial test has already been evaluated. No untouched final event is available.",

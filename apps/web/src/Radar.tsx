@@ -1,5 +1,16 @@
 import { apiRoot, sceneArtifact } from './studyRouting'
-import { fetchJsonWithRetry, loadCachedLayer, loadCachedSceneJson, preloadImage } from './layerCache'
+import {
+  fetchJsonWithRetry,
+  invalidateInventoryCache,
+  loadCachedCatalog,
+  loadCachedInventory,
+  loadCachedLayer,
+  loadCachedSceneJson,
+  peekCachedCatalog,
+  peekCachedInventory,
+  peekCachedSceneJson,
+  preloadImage,
+} from './layerCache'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   Calendar,
@@ -701,19 +712,39 @@ export function Radar({ study }: { study: Study }) {
   const custom = study.id.startsWith('custom-')
   const prefix = custom ? 'Custom_' : study.id === 'canning-v1' ? 'Canning_' : 'Nagaon_'
   const url = apiRoot + '/studies/' + encodeURIComponent(study.id) + '/scenes'
-  const [inventory, setInventory] = useState<Inventory>()
-  const [places, setPlaces] = useState<{ origins: Endpoint[]; hospitals: Endpoint[] }>({
-    origins: [],
-    hospitals: [],
+  const cachedInvRaw = peekCachedInventory<Inventory>(study.id)
+  const cachedInv = cachedInvRaw ? eventInventory(cachedInvRaw) : undefined
+  const cachedActive = cachedInv
+    ? (resolveActiveScene(study.id, cachedInv.scenes) ?? cachedInv.scenes[0])
+    : undefined
+  const cachedCatalog = peekCachedCatalog<Schema['Catalog']>(study.id)
+  const [inventory, setInventory] = useState<Inventory | undefined>(cachedInv)
+  const [places, setPlaces] = useState<{ origins: Endpoint[]; hospitals: Endpoint[] }>(() =>
+    cachedCatalog
+      ? { origins: cachedCatalog.origins, hospitals: cachedCatalog.hospitals }
+      : { origins: [], hospitals: [] },
+  )
+  const [selected, select] = useState(() => cachedActive?.job.id ?? '')
+  const [sample, pick] = useState(() => {
+    if (!cachedInv) return ''
+    const lastTile = cachedActive?.header.tile
+    const fullSample = cachedInv.samples.find((s) => s.startsWith(prefix))
+    return lastTile && cachedInv.samples.includes(lastTile)
+      ? lastTile
+      : (fullSample ?? cachedInv.samples[0] ?? '')
   })
-  const [selected, select] = useState('')
-  const [sample, pick] = useState('')
-  const [region, chooseRegion] = useState<Region>('full')
-  const [detector, chooseDetector] = useState('baseline')
+  const [region, chooseRegion] = useState<Region>(() => cachedActive?.header.region ?? 'full')
+  const [detector, chooseDetector] = useState(() => cachedActive?.header.predictor ?? 'baseline')
   const [file, setFile] = useState<File>()
-  const [date, acquire] = useState('')
-  const [report, setReport] = useState<Report>()
-  const [impact, setImpact] = useState<Impact>()
+  const [date, acquire] = useState(() => cachedInv?.acquired ?? '')
+  const [report, setReport] = useState<Report | undefined>(() =>
+    cachedActive ? peekCachedSceneJson<Report>('scenes/' + cachedActive.job.id) : undefined,
+  )
+  const [impact, setImpact] = useState<Impact | undefined>(() =>
+    cachedActive
+      ? peekCachedSceneJson<Impact>('scenes/' + cachedActive.job.id + '/impact?exposure_pct=20')
+      : undefined,
+  )
   const [impactError, setImpactError] = useState('')
   const [impactRetry, setImpactRetry] = useState(0)
   const [error, fail] = useState('')
@@ -723,9 +754,16 @@ export function Radar({ study }: { study: Study }) {
   useEffect(() => {
     if (!ready) return
     const abort = new AbortController()
+    const path = 'scenes/' + ready.scene_id + '/impact?exposure_pct=20'
+    const warm = peekCachedSceneJson<Impact>(path)
+    if (warm) {
+      setImpact(warm)
+      setImpactError('')
+      return () => abort.abort()
+    }
     setImpact(undefined)
     setImpactError('')
-    loadCachedSceneJson<Impact>('scenes/' + ready.scene_id + '/impact?exposure_pct=20', abort.signal)
+    loadCachedSceneJson<Impact>(path, abort.signal)
       .then((data) => {
         if (!abort.signal.aborted) setImpact(data)
       })
@@ -737,9 +775,7 @@ export function Radar({ study }: { study: Study }) {
   }, [ready, impactRetry])
   useEffect(() => {
     const abort = new AbortController()
-    read<Schema['Catalog']>(apiRoot + '/scenarios?study_id=' + encodeURIComponent(study.id), {
-      signal: abort.signal,
-    })
+    loadCachedCatalog<Schema['Catalog']>(study.id, abort.signal)
       .then((c) => {
         if (!abort.signal.aborted) setPlaces({ origins: c.origins, hospitals: c.hospitals })
       })
@@ -759,7 +795,9 @@ export function Radar({ study }: { study: Study }) {
     let timer: number
     async function load() {
       try {
-        const info = eventInventory(await read<Inventory>(url, { signal: abort.signal }))
+        const info = eventInventory(
+          await loadCachedInventory<Inventory>(study.id, abort.signal, retry > 0),
+        )
         if (abort.signal.aborted) return
         setInventory(info)
         const active =
@@ -833,6 +871,7 @@ export function Radar({ study }: { study: Study }) {
       body.append('region', region)
       body.append('graph_sha256', study.geography!.graph_sha256)
       const result = await read<Job>(url, { method: 'POST', body }, local ? 1 : 0)
+      invalidateInventoryCache(study.id)
       if (result.state === 'succeeded') {
         setActiveScene(study.id, result.id, {
           region,
